@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="4px" height="5px" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1 0 0 1 -1237 -561 )">
+    <path d="M 1239 561  C 1240.12 561  1241 562.1  1241 563.5  C 1241 564.9  1240.12 566  1239 566  C 1237.88 566  1237 564.9  1237 563.5  C 1237 562.1  1237.88 561  1239 561  Z " fill-rule="nonzero" fill="#104c5f" stroke="none" />
+    <path d="M 1239 561.5  C 1239.84 561.5  1240.5 562.38  1240.5 563.5  C 1240.5 564.62  1239.84 565.5  1239 565.5  C 1238.16 565.5  1237.5 564.62  1237.5 563.5  C 1237.5 562.38  1238.16 561.5  1239 561.5  Z " stroke-width="1" stroke="#088caf" fill="none" />
+  </g>
+</svg>

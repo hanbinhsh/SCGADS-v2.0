@@ -7,3 +7,11 @@
 /dataSources/
 /dataSources.local.xml
 .idea
+/backend/.mvn
+/backend/.gitattributes
+/backend/.gitignore
+/backend/.keep
+/backend/mvnw
+/backend/mvnw.cmd
+/document/.keep
+/frontend/.keep

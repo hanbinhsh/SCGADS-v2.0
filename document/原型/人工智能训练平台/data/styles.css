@@ -1,0 +1,247 @@
+﻿.ax_default {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:400;
+  font-style:normal;
+  font-size:13px;
+  letter-spacing:normal;
+  color:#333333;
+  vertical-align:none;
+  text-align:center;
+  line-height:normal;
+  text-transform:none;
+}
+._形状 {
+}
+._一级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:32px;
+  text-align:left;
+}
+._二级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:24px;
+  text-align:left;
+}
+._三级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:18px;
+  text-align:left;
+}
+._四级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:14px;
+  text-align:left;
+}
+._五级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  text-align:left;
+}
+._六级标题 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:10px;
+  text-align:left;
+}
+._文本段落 {
+  text-align:left;
+}
+._表单提示 {
+  color:#999999;
+}
+._表单禁用 {
+}
+._流程形状 {
+}
+.box_2 {
+}
+.shape {
+}
+.connector {
+}
+.paragraph {
+  text-align:left;
+}
+.image {
+  color:#000000;
+}
+.vertical_line {
+}
+.box_1 {
+}
+.droplist {
+  color:#000000;
+  text-align:left;
+}
+.list_box {
+  color:#000000;
+  text-align:left;
+}
+.label {
+  font-size:14px;
+  text-align:left;
+}
+.text_field {
+  color:#000000;
+  text-align:left;
+}
+.text_area {
+  color:#000000;
+  text-align:left;
+}
+.checkbox {
+  text-align:left;
+}
+.table_cell {
+}
+._线段 {
+}
+._连接 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:400;
+  font-style:normal;
+  font-size:14px;
+  color:#000000;
+  text-align:left;
+}
+.form_hint {
+  color:#999999;
+}
+.form_disabled {
+}
+.line {
+}
+.arrow {
+}
+.heading_1 {
+  font-family:'PingFangSC-Semibold', 'PingFang SC Semibold', 'PingFang SC';
+  font-weight:650;
+  font-style:normal;
+  font-size:32px;
+  text-align:left;
+}
+.heading_2 {
+  font-family:'PingFangSC-Semibold', 'PingFang SC Semibold', 'PingFang SC';
+  font-weight:650;
+  font-style:normal;
+  font-size:24px;
+  text-align:left;
+}
+.icon {
+}
+._默认样式 {
+}
+.ellipse {
+}
+.shape1 {
+}
+._图片_ {
+}
+._文本段落1 {
+  text-align:left;
+}
+.radio_button {
+  text-align:left;
+}
+.tree_node {
+  text-align:left;
+}
+.image1 {
+}
+.placeholder {
+}
+.button {
+}
+.primary_button {
+  color:#FFFFFF;
+}
+.link_button {
+  color:#169BD5;
+}
+.iconfont {
+  font-family:'iconfont Normal', 'iconfont';
+  font-weight:400;
+  font-style:normal;
+  font-size:18px;
+  color:#666666;
+}
+.horizontal_line {
+}
+.connector1 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:400;
+  font-style:normal;
+  font-size:14px;
+  color:#000000;
+  text-align:left;
+}
+._图片 {
+}
+.marker {
+  color:#FFFFFF;
+}
+.droplist1 {
+  color:#000000;
+  text-align:left;
+}
+._图片1 {
+  color:#000000;
+}
+.label1 {
+  font-size:16px;
+  text-align:left;
+}
+.heading_3 {
+  font-family:'PingFangSC-Regular', 'PingFang SC';
+  font-weight:bold;
+  font-style:normal;
+  font-size:18px;
+  text-align:left;
+}
+.box_3 {
+}
+.image2 {
+}
+.icon1 {
+}
+.menu_item {
+}
+._默认样式1 {
+}
+._链接按下 {
+}
+._文本链接 {
+}
+._链接悬停 {
+}
+._形状1 {
+  font-family:'PingFangSC-Semibold', 'PingFang SC Semibold', 'PingFang SC';
+  font-weight:650;
+  font-style:normal;
+  color:#FF0066;
+}
+.line1 {
+}
+.text_field1 {
+  color:#000000;
+  text-align:left;
+}
+._形状2 {
+}
+._形状3 {
+}
+.flow_shape {
+}
+._形状4 {
+}
+textarea, select, input, button { outline: none; }
