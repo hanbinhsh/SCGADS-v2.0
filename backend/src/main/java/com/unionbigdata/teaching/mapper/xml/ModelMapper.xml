@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unionbigdata.teaching.mapper.ModelMapper">
+    <insert id="addModel">
+        insert into models(algorithm_id, model_name, model_path, extract_labels, pretrain_model_path, base_model, creator_id)
+        VALUES (#{algorithmId}, #{modelName}, #{modelPath}, #{extractLabels}, #{pretrainModelPath}, #{baseModel}, #{creatorId})
+    </insert>
+</mapper>
