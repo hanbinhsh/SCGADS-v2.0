@@ -1,4 +1,4 @@
-package com.ruoyi.system.domain.entity;
+package com.unionbigdata.teaching.entity;
 
 public class EncryptionKeys {
     private int id;

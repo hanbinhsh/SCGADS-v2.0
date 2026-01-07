@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.unionbigdata.teaching.mapper.TaskMapper">
+    <insert id="insertTask">
+        insert into task(task_name, start_time, uploader_id, details, type, parameters, model_id, re_pretrain)
+        values(#{taskName}, #{startTime}, #{uploaderId}, #{details}, #{type}, #{parameters}, #{modelId}, #{rePretrain} )
+    </insert>
+    <update id="updateTaskStatus">
+        update task
+        set status = #{status}, details = #{details}
+        where task_id = #{id}
+    </update>
+    <update id="updateTaskEndTime">
+        update task
+        set end_time = #{time}
+        where task_id = #{id}
+    </update>
+    <update id="updateTaskStatusByTaskName">
+        update task
+        set status = #{status}
+        where task_name = #{taskName}
+    </update>
+    <delete id="deleteTasksByTaskId">
+        delete task from task where task_id = #{id}
+    </delete>
+    <delete id="deleteTasksByTaskName">
+        delete task from task where task_name = #{taskName}
+    </delete>
+    <select id="findTasksByUserId" resultType="java.util.Map">
+        SELECT *
+                FROM task t
+                JOIN model m ON t.model_id = m.model_id
+                WHERE t.uploader_id = #{id};
+    </select>
+    <select id="findAllTasksWithUserInformation" resultType="java.util.Map">
+        SELECT *
+            FROM sys_user u
+            JOIN task t ON u.user_id = t.uploader_id
+            JOIN model m ON t.model_id = m.model_id;
+    </select>
+    <select id="findTaskByTaskName" resultType="com.unionbigdata.teaching.entity.Task">
+        select * from task where task_name = #{taskName}
+    </select>
+    <select id="findUserNameByTaskName" resultType="java.lang.String">
+        SELECT u.user_name
+            FROM task t
+            JOIN sys_user u ON t.uploader_id = u.user_id
+            WHERE t.task_name = #{taskName};
+    </select>
+</mapper>

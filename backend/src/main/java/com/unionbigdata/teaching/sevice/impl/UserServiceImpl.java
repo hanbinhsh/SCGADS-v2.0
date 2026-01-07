@@ -1,57 +1,82 @@
 package com.unionbigdata.teaching.sevice.impl;
 
-import com.unionbigdata.teaching.entity.UserEntity;
+import com.unionbigdata.teaching.entity.SysUser;
 import com.unionbigdata.teaching.mapper.UserMapper;
 import com.unionbigdata.teaching.sevice.IUserService;
-import com.unionbigdata.teaching.vo.UserVO;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.ObjectUtils;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UserServiceImpl implements IUserService {
 
-    @Resource
+    @Autowired
     private UserMapper userMapper;
 
-
     @Override
-    public UserVO findById(Long id) {
-        UserEntity userEntity = userMapper.selectById(id);
-        return convertUserVO(userEntity);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Long saveUser(UserVO userVO) {
-        UserEntity userEntity = new UserEntity();
-        userEntity.setName(userVO.getName());
-        userEntity.setAge(userVO.getAge());
-        userEntity.setGender(userVO.getGender());
-        userMapper.insert(userEntity);
-        return userEntity.getId();
+    @Transactional
+    public List<SysUser> findUsers() {
+        return userMapper.findUsers();
     }
 
     @Override
-    public List<UserVO> findUserList() {
-        List<UserEntity> userList = userMapper.findUserList();
-        return userList.stream().map(this::convertUserVO).toList();
+    @Transactional
+    public SysUser findUserByUserName(String userName) {
+        return userMapper.findUserByUserName(userName);
     }
 
-    private UserVO convertUserVO(UserEntity userEntity) {
-        UserVO userVO = new UserVO();
-        if (!ObjectUtils.isEmpty(userEntity)) {
-            userVO.setId(userEntity.getId());
-            userVO.setName(userEntity.getName());
-            userVO.setAge(userEntity.getAge());
-            userVO.setGender(userEntity.getGender());
-        }
-        return userVO;
+    @Override
+    public void deleteUserByUserID(long userID) {
+        userMapper.deleteUserByUserID(userID);
     }
 
+    @Override
+    @Transactional
+    public SysUser findUserByUserNameAndPassword(String userName, String password) {
+        return userMapper.findUserByUserNameAndPassword(userName, password);
+    }
 
+    @Override
+    public void register(SysUser scmoannouser) {userMapper.register(scmoannouser);}
+
+    @Override
+    public SysUser findUserByEmail(String email) {
+        return userMapper.findUserByUserEmail(email);
+    }
+
+    @Override
+    public SysUser findUserByPhone(String phone) {
+        return userMapper.findUserByUserPhone(phone);
+    }
+
+    @Override
+    public void updateUser(SysUser scmoannouser) {
+        userMapper.updateUser(scmoannouser);
+    }
+
+    @Override
+    public SysUser findUserByUserId(long userId){return userMapper.findUserByUserId(userId);}
+
+    @Override
+    public void approveUser(long userId){userMapper.approveUser(userId);}
+
+    @Transactional(readOnly = true)
+    @Override
+    public SysUser findUserByName(String userName){
+        return userMapper.findUserByName(userName);
+    }
+
+    @Override
+    public Map<Long, String> selectAllUserIdName() {
+        return userMapper.selectAllUserIdName();
+    }
+
+    @Override
+    public Long getCompanyIdByUserId(Long userId) {return userMapper.getCompanyIdByUserId(userId);}
+
+    @Override
+    public String findUserCompanyName(String userName) {return userMapper.findUserCompanyName(userName);}
 }

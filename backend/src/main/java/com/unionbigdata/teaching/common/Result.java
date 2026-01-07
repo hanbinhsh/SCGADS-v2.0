@@ -1,83 +1,61 @@
 package com.unionbigdata.teaching.common;
 
-import lombok.Data;
-import lombok.experimental.Accessors;
+
 
 import java.io.Serializable;
 
-@Data
-@Accessors(chain = true)
+/**
+ * 后端统一返回结果
+ * @param <T>
+ */
+
 public class Result<T> implements Serializable {
-    public static final long serialVersionUID = 42L;
-    public static final String SUCCESS_CODE = "200";
-    public static final String FAIL_CODE = "500";
 
-    public static final String SUCCESS_MSG = "success";
-    public static final String FAIL_MSG = "fail";
+    private Integer code; //编码：1成功，0和其它数字为失败
+    private String msg; //错误信息
+    private T data; //数据
 
-    private String code;
-
-    private String msg;
-    private T content;
-    private String requestId;
-    /**
-     * 先保留原id，避免其他版本报错
-     */
-    private String id;
-
-    public static Result ok() {
-        Result r = new Result(Result.SUCCESS_CODE, Result.SUCCESS_MSG);
-        return r;
+    public static <T> Result<T> success() {
+        Result<T> result = new Result<T>();
+        result.code = 1;
+        return result;
     }
 
-    public static <T> Result<T> ok(T content) {
-        Result r = new Result(Result.SUCCESS_CODE, SUCCESS_MSG);
-        r.setContent(content);
-        return r;
+    public static <T> Result<T> success(T object) {
+        Result<T> result = new Result<T>();
+        result.data = object;
+        result.code = 200;
+        return result;
     }
 
-    public static Result fail() {
-        Result r = new Result(Result.FAIL_CODE, Result.FAIL_MSG);
-        return r;
+    public static <T> Result<T> error(String msg) {
+        Result result = new Result();
+        result.msg = msg;
+        result.code = 404;
+        return result;
     }
 
-    public static Result fail(String msg) {
-        Result r = new Result(Result.FAIL_CODE, msg);
-        return r;
+    public Integer getCode() {
+        return code;
     }
 
-    public static Result error(String code, String msg) {
-        Result r = new Result(code, msg);
-        return r;
-    }
-
-    public static Result error(String id, String code, String msg) {
-        Result r = new Result(id, code, msg);
-        return r;
-    }
-
-    public Result() {
-    }
-
-    public Result(String code, String msg) {
+    public void setCode(Integer code) {
         this.code = code;
+    }
+
+    public String getMsg() {
+        return msg;
+    }
+
+    public void setMsg(String msg) {
         this.msg = msg;
     }
 
-    public Result(String id, String code, String msg) {
-        this.requestId = id;
-        this.code = code;
-        this.msg = msg;
+    public T getData() {
+        return data;
     }
 
-    public Result(T content) {
-        this.code = SUCCESS_CODE;
-        this.msg = Result.SUCCESS_MSG;
-        this.content = content;
+    public void setData(T data) {
+        this.data = data;
     }
-
-    public boolean success() {
-        return SUCCESS_CODE.equals(this.code);
-    }
-
 }

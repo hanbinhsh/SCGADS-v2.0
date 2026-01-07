@@ -1,38 +1,194 @@
 package com.unionbigdata.teaching.controller;
 
 import com.unionbigdata.teaching.common.Result;
+import com.unionbigdata.teaching.entity.SysUser;
+import com.unionbigdata.teaching.entity.Task;
+import com.unionbigdata.teaching.sevice.ILogService;
+import com.unionbigdata.teaching.sevice.ITaskService;
 import com.unionbigdata.teaching.sevice.IUserService;
 import com.unionbigdata.teaching.vo.UserVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/user")
-@Tag(name = "用户信息")
 public class UserController {
 
     @Autowired
-    private IUserService testService;
+    private IUserService userServer;
 
-    @Operation(summary = "根据Id查询用户信息")
-    @GetMapping("/{id}")
-    public Result<UserVO> findById(@PathVariable Long id) {
-        return Result.ok(testService.findById(id));
+    @Resource
+    private ILogService logServer;
+
+    @Resource
+    private ITaskService taskServer;
+    
+    @RequestMapping("/findUsers")
+    @CrossOrigin(origins = "*")
+    public Result<List<SysUser>> findUsers() {
+        List<SysUser> users = userServer.findUsers();
+
+        // 遍历所有用户并转换头像
+        for (SysUser user : users) {
+            if (user.getAvatar() != null) {
+                String base64Avatar = Base64.getEncoder().encodeToString(user.getAvatar());
+                user.setAvatarBase64(base64Avatar); // 添加 Base64 编码字段
+                user.setAvatar(null); // 清除 BLOB 字段
+            }
+        }
+        return Result.success(users);
     }
 
-    @Operation(summary = "新增用户")
-    @PostMapping
-    public Result<Long> saveUser(@RequestBody UserVO userVO) {
-        return Result.ok(testService.saveUser(userVO));
+    @RequestMapping("/login")
+    public Result<SysUser> login(@RequestBody Map<String, String> map) {
+        SysUser user = userServer.findUserByUserNameAndPassword(map.get("userName"), map.get("password"));
+        if(user != null ) {
+            if(user.getIsVerified()==0){
+                return Result.error("Your registration has not been approved by an administrator!");
+            }
+            if (user.getAvatar() != null) {
+                String base64Avatar = Base64.getEncoder().encodeToString(user.getAvatar());
+                user.setAvatarBase64(base64Avatar); // 添加 Base64 编码字段
+                user.setAvatar(null);
+            }
+            return Result.success(user);
+        }
+        else
+            return Result.error("the username or password is wrong!");
     }
 
-    @Operation(summary = "查询用户列表")
-    @GetMapping("/list")
-    public Result<List<UserVO>> findUserList() {
-        return Result.ok(testService.findUserList());
+    @RequestMapping("/deleteUserByUserID")
+    @CrossOrigin(origins = "*")
+    public void deleteUserByUserID(@RequestParam long userID){
+        userServer.deleteUserByUserID(userID);
     }
+
+    @RequestMapping("/updateUser")
+    @CrossOrigin(origins = "*")
+    public ResponseEntity<String> updateUser(@RequestParam("userId") Long userId,
+                                             @RequestParam("userName") String userName,
+                                             @RequestParam("email") String email,
+                                             @RequestParam("phone") String phone,
+                                             @RequestParam("isAdmin") Long isAdmin,
+                                             @RequestParam(value = "psw", required = false) String psw,
+                                             @RequestParam(value = "avatar", required = false) MultipartFile avatar) {
+
+        try {
+            // 处理用户信息
+            SysUser user = new SysUser();
+            user.setUserId(userId);
+            user.setUserName(userName);
+            user.setEmail(email);
+            user.setPhone(phone);
+            user.setIsAdmin(isAdmin);
+            user.setPsw(psw);
+
+            // 如果有上传的头像文件，处理头像文件
+            if (avatar != null && !avatar.isEmpty()) {
+                byte[] avatarBytes = avatar.getBytes();
+                user.setAvatar(avatarBytes); // 头像字段存储为 BLOB
+            }
+
+            userServer.updateUser(user);
+
+            return ResponseEntity.ok("User updated successfully.");
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update user.");
+        }
+    }
+
+    @PostMapping("/register")
+    public Result<String> register(@RequestBody SysUser SysUser) {
+        if(userServer.findUserByUserName(SysUser.getUserName())!=null) {
+            return Result.error("The username already exists!");
+        }
+        else if(userServer.findUserByEmail(SysUser.getEmail())!=null) {
+            return Result.error("The email address is registered!");
+        }
+        else if(userServer.findUserByPhone(SysUser.getPhone())!=null) {
+            return Result.error("The phone number is registered!");
+        }else{
+            userServer.register(SysUser);
+            SysUser user = userServer.findUserByUserName(SysUser.getUserName());
+            this.logServer.insertLog(user.getUserId(),"注册账号",3);
+            return Result.success();
+        }
+    }
+
+    @RequestMapping("/findUserByUserId")
+    public ResponseEntity<SysUser> findUserByUserId(@RequestBody Map<String, String> map) {
+        Long userId = Long.parseLong(map.get("userId"));
+        SysUser user = userServer.findUserByUserId(userId);
+        // 将头像从 BLOB 转换为 Base64 编码
+        if (user.getAvatar() != null) {
+            String base64Avatar = Base64.getEncoder().encodeToString(user.getAvatar());
+            user.setAvatarBase64(base64Avatar); // 添加 Base64 编码字段
+            user.setAvatar(null);
+        }
+        return ResponseEntity.ok(user);
+    }
+
+    @RequestMapping("/approveUser")
+    @CrossOrigin(origins = "*")
+    public Result<String> approveUser(@RequestParam("userId") Long userId) {
+        userServer.approveUser(userId);
+        return Result.success();
+    }
+
+    @RequestMapping("/queryIfExistsUserByUserName")
+    public Map<String,Object> queryIfExistsUserByUserName(@RequestParam String userName) {  //FINISHED
+        Map<String, Object> data = new HashMap<>();
+        SysUser user = userServer.findUserByName(userName);
+        if(user!=null){
+            data.put("state",1);
+            data.put("userId",user.getUserId());
+        }else{
+            data.put("state",0);
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200 );
+        result.put("msg", "请求执行成功并返回相应数据");
+        result.put("data",data);
+        return result;
+    }
+
+    @GetMapping("/selectAllUserIdName")
+    public Result<Map<Long,String>> selectAllUserIdName() {
+        Map<Long, String> userList = userServer.selectAllUserIdName();
+        return Result.success(userList);
+    }
+
+    @PostMapping("/findUserCompanyName")
+    public Result<String> findUserCompanyName(@RequestParam String userName){
+        return Result.success(userServer.findUserCompanyName(userName));
+    }
+
+//    @Operation(summary = "根据Id查询用户信息")
+//    @GetMapping("/{id}")
+//    public Result<UserVO> findById(@PathVariable Long id) {
+//        return Result.ok(testService.findById(id));
+//    }
+//
+//    @Operation(summary = "新增用户")
+//    @PostMapping
+//    public Result<Long> saveUser(@RequestBody UserVO userVO) {
+//        return Result.ok(testService.saveUser(userVO));
+//    }
+//
+//    @Operation(summary = "查询用户列表")
+//    @GetMapping("/list")
+//    public Result<List<UserVO>> findUserList() {
+//        return Result.ok(testService.findUserList());
+//    }
 }

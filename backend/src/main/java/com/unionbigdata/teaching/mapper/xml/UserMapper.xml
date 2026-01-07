@@ -2,9 +2,68 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.unionbigdata.teaching.mapper.UserMapper">
 
-    <select id="findUserList" resultType="com.unionbigdata.teaching.entity.UserEntity">
-        select id, name, age, gender
-        from user
+    <insert id="register">
+        insert into sys_user(user_name, psw, email, is_admin, phone)
+        values (#{userName},#{psw},#{email},#{isAdmin},#{phone})
+    </insert>
+    <update id="updateUser">
+        UPDATE scMoAnnoUser
+        SET
+        user_name = #{userName},
+        email = #{email},
+        is_admin = #{isAdmin},
+        phone = #{phone}
+        <if test="psw != null and psw != ''">
+            , psw = SHA2(#{psw},256)
+        </if>
+        <if test="avatar != null and avatar != ''">
+            , avatar = #{avatar}
+        </if>
+        WHERE user_id = #{userId};
+    </update>
+    <update id="approveUser">
+        update sys_user set is_verified=1 where user_id = #{userId};
+    </update>
+    <delete id="deleteUserByUserID">
+        delete sys_user from sys_user where user_id = #{userID}
+    </delete>
+    <select id="findUsers" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user
+    </select>
+    <select id="findUserByUserName" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where user_name = #{userName}
+    </select>
+    <select id="findUserByUserNameAndPassword" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where user_name = #{userName} and psw = SHA2(#{password},256)
+    </select>
+    <select id="findUserByUserEmail" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where email = #{email}
+    </select>
+    <select id="findUserByUserPhone" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where phone = #{phone}
+    </select>
+    <select id="findUserByUserId" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where user_id=#{userId}
+    </select>
+    <select id="findUserByName" resultType="com.unionbigdata.teaching.entity.SysUser">
+        select * from sys_user where user_name=#{userName}
+    </select>
+    <select id="selectAllUserIdName" resultType="java.util.Map">
+        select
+            user_id,
+            user_name
+        from sys_user
+    </select>
+    <select id="getCompanyIdByUserId" resultType="java.lang.Long">
+        select company_id
+        from sys_user
+        where user_id = #{userId}
+    </select>
+    <select id="findUserCompanyName" resultType="java.lang.String">
+        SELECT c.company_name
+            FROM sys_user u
+            JOIN company c ON u.company_id = c.company_id
+            WHERE u.user_name = #{userName};
     </select>
 
 </mapper>
