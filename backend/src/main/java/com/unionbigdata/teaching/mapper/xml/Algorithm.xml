@@ -89,4 +89,10 @@
         delete from algorithm where algorithm_id = #{algorithmId}
     </delete>
 
+    <!-- 【新增】根据ID查询单个 -->
+    <select id="selectAlgorithmById" parameterType="Long" resultMap="AlgorithmResult">
+        <include refid="selectAlgorithmVo"/>
+        where algorithm_id = #{algorithmId}
+    </select>
+
 </mapper>

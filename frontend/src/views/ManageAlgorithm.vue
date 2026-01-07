@@ -35,7 +35,7 @@
           <template #default="{ row }">
             <el-button link type="info" size="small" @click="showDetailsDialog(row)">{{ $t('Detail') }}</el-button>
             <el-button link type="primary" size="small" @click="showEditDialog(row)">{{ $t('Edit') }}</el-button>
-            <el-button link type="danger" size="small" @click="showDeleteDialog(row)">{{ $t('Delete') }}</el-button>el-button>
+            <el-button link type="danger" size="small" @click="showDeleteDialog(row)">{{ $t('Delete') }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -407,7 +407,7 @@ export default {
       formData.append('remark', this.algorithmAdding.remark);
       formData.append('userName', this.algorithmAdding.userName);
       formData.append('companyName', this.algorithmAdding.companyName);
-      formData.append('pretrainModel', this.algorithmAdding.pretrainModel);
+      formData.append('pretrainModel', this.algorithmAdding.pretrainModel  ? 1 : 0);
 
       // 第一步：保存元数据
       const res = await axios.post('/api/algorithm/add', formData);
