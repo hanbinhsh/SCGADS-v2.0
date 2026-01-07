@@ -8,7 +8,9 @@ import java.util.List;
 
 @Mapper
 public interface AlgorithmMapper {
-    List<Algorithm> selectAlgorithmList(@Param("algorithm") Algorithm algorithm);
+    List<Algorithm> selectAlgorithmList(Algorithm algorithm);
+
+    Algorithm selectAlgorithmById(Long algorithmId);
 
     int insertAlgorithm(Algorithm algorithm);
 
