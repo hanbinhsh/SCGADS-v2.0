@@ -5,7 +5,7 @@
       <h1 class="page-name">{{ $t('navigateBar.ManageModel') }}</h1>
       <el-divider />
       
-      <!-- ================= 列表表格 (保持不变) ================= -->
+      <!-- ================= 列表表格 ================= -->
       <el-table 
         :data="paginatedListData" 
         style="width: 100%"
@@ -15,34 +15,41 @@
       >
         <el-table-column type="selection" width="55"></el-table-column>
         <el-table-column prop="modelName" :label="$t('database.models.model_name')" sortable min-width="140"></el-table-column>
-        <!-- 显示算法名称而不是模型类型 -->
+        
         <el-table-column label="Algorithm" sortable min-width="140">
           <template #default="{ row }">
              {{ getAlgorithmName(row.algorithmId) }}
           </template>
         </el-table-column>
+        
         <el-table-column :label="$t('database.models.base_model')" sortable min-width="140">
           <template #default="{ row }">
-            {{ row.baseModel == 0 ? 'None' : listData.find(m => m.modelId === row.baseModel)?.modelName || 'None' }}
+            {{ getBaseModelName(row.baseModel) }}
           </template>
         </el-table-column>
-        <el-table-column prop="userName" :label="$t('database.models.user_name')" sortable min-width="160"></el-table-column>
+        
+        <el-table-column prop="creatorId" :label="$t('database.models.user_name')" sortable min-width="160">
+          <template #default="{ row }">
+            {{ getUserName(row.creatorId) }}
+          </template>
+        </el-table-column>
+        
         <el-table-column prop="createdTime" :label="$t('database.models.created_time')" sortable min-width="150">
           <template #default="{ row }">
             {{ formatDate(row.createdTime) }}
           </template>
         </el-table-column>
-        <el-table-column fixed="right" :label="$t('Operations')" width="180px"  v-if="!isMobile">
+        
+        <el-table-column fixed="right" :label="$t('Operations')" width="180px" v-if="!isMobile">
           <template #default="{ row }">
-            <el-button link type="info" size="small" @click="showDetailsDialog(row)">{{ $t('Detail') }}</el-button>
-            <el-button link type="primary" size="small" @click="showEditDialog(row)">{{ $t('Edit') }}</el-button>
-            <el-button link type="danger" size="small" @click="showDeleteDialog(row)">{{ $t('Delete') }}</el-button>
+            <el-button link type="info" size="small" @click="openDialog('detail', row)">{{ $t('Detail') }}</el-button>
+            <el-button link type="primary" size="small" @click="openDialog('edit', row)">{{ $t('Edit') }}</el-button>
+            <el-button link type="danger" size="small" @click="openDialog('delete', row)">{{ $t('Delete') }}</el-button>
           </template>
         </el-table-column>
-        <!-- 移动端列省略... -->
       </el-table>
       
-      <!-- ================= 分页组件 (保持不变) ================= -->
+      <!-- ================= 分页组件 ================= -->
       <el-pagination 
         class="pagination" 
         @size-change="handleSizeChange" 
@@ -57,90 +64,120 @@
       </el-pagination>
     </el-main>
 
-    <!-- ================= 底部按钮行 ================= -->
+    <!-- ================= 底部按钮行 (已移至右侧) ================= -->
     <div class="footer">
       <div class="footer-button-row">
-        <el-button type="success" @click="fetchListData">
-          {{ $t('Refresh') }}
-        </el-button>
-        <el-button type="primary" @click="addDialogVisible = true">
-          {{ $t('ModelManage.AddModel') }}
-        </el-button>
-        <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">
-          {{ $t('BatchDelete') }}
-        </el-button>
+        <el-button type="success" @click="fetchListData" :loading="loading">{{ $t('Refresh') }}</el-button>
+        <!-- 添加按钮已删除 -->
+        <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">{{ $t('BatchDelete') }}</el-button>
       </div>
     </div>
 
     <!-- ================= 对话框区域 ================= -->
 
-    <!-- ... 省略 Delete, BatchDelete, Edit Dialog (逻辑类似，此处重点展示Add Dialog) ... -->
-    <!-- 注意：Edit Dialog 也需要根据新的字段进行精简，此处仅展示核心修改的 Add Dialog -->
-
-    <!-- 【核心修改】添加模型对话框 -->
-    <el-dialog v-model="addDialogVisible" title="Add Model" width="600px" align-center>
-      <el-form :model="modelAdding" label-width="160px" label-position="left">
-        
-        <!-- 1. 模型名称 -->
+    <!-- 1. 编辑模型对话框 -->
+    <el-dialog v-model="editDialogVisible" :title="$t('Edit') + ' Model'" width="650px" align-center>
+      <el-form :model="modelEditing" label-width="160px" label-position="left">
         <el-form-item :label="$t('database.models.model_name')" required>
-          <el-input v-model="modelAdding.modelName" placeholder="Enter model name"></el-input>
+          <el-input v-model="modelEditing.modelName"></el-input>
         </el-form-item>
-
-        <!-- 2. 算法选择 (下拉框) -->
         <el-form-item label="Algorithm" required>
-          <el-select v-model="modelAdding.algorithmId" placeholder="Select Algorithm" style="width: 100%">
-            <el-option
-              v-for="item in algorithmList"
-              :key="item.algorithmId"
-              :label="item.algorithmName"
-              :value="item.algorithmId"
-            />
+          <el-select v-model="modelEditing.algorithmId" placeholder="Select Algorithm" style="width: 100%">
+            <el-option v-for="item in algorithmList" :key="item.algorithmId" :label="item.algorithmName" :value="item.algorithmId" />
           </el-select>
         </el-form-item>
-
-        <!-- 3. 预训练开关 -->
         <el-form-item :label="$t('database.models.pretrain_model')">
-          <el-switch v-model="modelAdding.pretrainModel"></el-switch>
+          <el-switch v-model="modelEditing.pretrainModel" disabled></el-switch>
         </el-form-item>
-
-        <!-- 4. 预训练模型路径 (仅当开关开启时显示) -->
-        <el-form-item :label="$t('database.models.pretrain_model_path')" v-if="modelAdding.pretrainModel" required>
-          <el-input v-model="modelAdding.pretrainModelPath" placeholder="Path to pretrained model"></el-input>
+        <el-form-item :label="$t('database.models.pretrain_model_path')" v-if="modelEditing.pretrainModel">
+          <el-input v-model="modelEditing.pretrainModelPath"></el-input>
         </el-form-item>
-
-        <!-- 5. 模型存储路径 -->
         <el-form-item :label="$t('database.models.model_path')" required>
-          <el-input v-model="modelAdding.modelPath" placeholder="Path to save/load model weights"></el-input>
+          <el-input v-model="modelEditing.modelPath"></el-input>
         </el-form-item>
-
-        <!-- 6. 标签映射 -->
         <el-form-item :label="$t('database.models.extract_labels')" required>
-          <el-input v-model="modelAdding.extractLabels" placeholder="e.g., extract_labels.csv"></el-input>
+          <el-input v-model="modelEditing.extractLabels"></el-input>
         </el-form-item>
         
-        <!-- 7. 基础模型 (可选) -->
-        <el-form-item :label="$t('database.models.base_model')">
-           <el-select v-model="modelAdding.baseModel" placeholder="Select Base Model (Optional)" style="width: 100%" clearable>
-            <el-option label="None" :value="0" />
-            <el-option
-              v-for="item in listData"
-              :key="item.modelId"
-              :label="item.modelName"
-              :value="item.modelId"
-            />
-          </el-select>
+        <!-- 参数列表 -->
+        <el-form-item label="Parameters">
+          <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters available.</div>
+          <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+            <el-input v-model="param.key" disabled style="width: 45%;" placeholder="Key"></el-input>
+            <span style="font-weight: bold;">:</span>
+            <el-input v-model="param.value" style="width: 45%;" placeholder="Value"></el-input>
+          </div>
         </el-form-item>
 
+        <el-form-item :label="$t('database.models.user_name')">
+          <el-input v-model="modelEditing.userName" disabled></el-input>
+        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="addDialogVisible = false; modelAddingReset()">{{ $t('Cancel') }}</el-button>
-          <el-button type="primary" @click="modelSave()">{{ $t('Save') }}</el-button>
+          <el-button @click="editDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="primary" @click="modelEditSave" :loading="submitting">{{ $t('Save') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <!-- ... 详情对话框等 ... -->
+    <!-- 2. 详情对话框 -->
+    <el-dialog v-model="detailsDialogVisible" :title="$t('Detail')" width="600px" align-center>
+      <el-descriptions :column="1" border>
+        <el-descriptions-item :label="$t('database.models.model_name')">{{ selectedData.modelName }}</el-descriptions-item>
+        <el-descriptions-item label="Algorithm">{{ getAlgorithmName(selectedData.algorithmId) }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.pretrain_model')">
+          <el-tag :type="selectedData.pretrainModel ? 'success' : 'info'">{{ selectedData.pretrainModel ? 'Yes' : 'No' }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.pretrain_model_path')" v-if="selectedData.pretrainModel">
+          <span class="path-text">{{ selectedData.pretrainModelPath }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.model_path')">
+          <span class="path-text">{{ selectedData.modelPath }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.extract_labels')">
+          <span class="path-text">{{ selectedData.extractLabels }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.base_model')">{{ getBaseModelName(selectedData.baseModel) }}</el-descriptions-item>
+        <el-descriptions-item label="Parameters">
+          <div v-if="!selectedData.parsedParameters || selectedData.parsedParameters.length === 0" style="color: #909399;">None</div>
+          <div v-else v-for="(param, index) in selectedData.parsedParameters" :key="index" style="margin-bottom: 4px;">
+            <el-tag size="small" type="info">{{ param.key }}</el-tag> 
+            <span style="margin: 0 8px;">:</span> 
+            <span style="font-weight: bold;">{{ param.value }}</span>
+          </div>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.user_name')">{{ selectedData.userName }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.created_time')">{{ formatDate(selectedData.createdTime) }}</el-descriptions-item>
+      </el-descriptions>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="detailsDialogVisible = false">{{ $t('Close') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 3. 删除确认对话框 -->
+    <el-dialog v-model="deleteDialogVisible" title="Warning" width="500" align-center>
+      <span>Model <strong style="color: #e74c3c;">{{ selectedData.modelName }}</strong> will be deleted</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="deleteDialogVisible = false">Cancel</el-button>
+          <el-button type="danger" @click="confirmDelete" :loading="submitting">Confirm</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 4. 批量删除确认对话框 -->
+    <el-dialog v-model="batchDeleteDialogVisible" title="Batch Delete Confirmation" width="500" align-center>
+      <span>Are you sure you want to delete the {{ selectedDatas.length }} selected models?</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="batchDeleteDialogVisible = false">Cancel</el-button>
+          <el-button type="danger" @click="confirmBatchDelete" :loading="submitting">Confirm</el-button>
+        </div>
+      </template>
+    </el-dialog>
 
   </div>
 </template>
@@ -152,207 +189,278 @@ import { ElMessage } from 'element-plus';
 
 export default {
   name: 'ModelsPage',
-  components: {
-    MainHeader
-  },
+  components: { MainHeader },
   data() {
     return {
+      // 列表数据
       listData: [],
       paginatedListData: [],
-      algorithmList: [], // 存储算法列表
-      allUsers: [],
+      algorithmList: [],
+      userCache: {}, // 缓存用户ID->Name映射
       
-      // 控制对话框显示
-      addDialogVisible: false,
+      // 状态控制
+      loading: false,
+      submitting: false,
       editDialogVisible: false,
       deleteDialogVisible: false,
       batchDeleteDialogVisible: false,
       detailsDialogVisible: false,
       
-      // 分页与排序
+      // 分页与布局
       currentPage: 1,
       pageSize: 10,
       sortProp: '',
       sortOrder: '',
-      loading: false,
       windowWidth: window.innerWidth,
 
+      // 选中数据
       selectedDatas: [],
-      selectedData: {}, // 用于编辑/详情
+      selectedData: {}, 
 
-      // 【修改】添加模型的数据对象
-      modelAdding: {
+      // 编辑表单对象
+      modelEditing: {
+        modelId: null,
         modelName: "",
-        algorithmId: null,      // 必填
-        modelPath: "",          // 必填
-        extractLabels: "extract_labels.csv", // 必填
-        pretrainModel: false,   // 开关
-        pretrainModelPath: "",  // 选填
-        baseModel: 0,           // 默认为0
-      },
+        algorithmId: null,
+        modelPath: "",
+        extractLabels: "",
+        pretrainModel: false,
+        pretrainModelPath: "",
+        parameter: "",
+        creatorId: null,
+        userName: "",
+        parsedParameters: [] 
+      }
     };
   },
   computed: {
     isMobile() { return this.windowWidth <= 768; },
     paginationLayout() {
-      if (this.windowWidth <= 480) return "prev, pager, next";
-      return "total, sizes, prev, pager, next, jumper";
+      return this.windowWidth <= 480 ? "prev, pager, next" : "total, sizes, prev, pager, next, jumper";
     },
   },
   methods: {
-    handleResize() { this.windowWidth = window.innerWidth; },
+    // ================== 工具函数 (Helpers) ==================
+    formatDate(dateString) {
+      return dateString ? new Date(dateString).toLocaleString() : '';
+    },
     
-    // ----------------- 数据获取 -----------------
+    // 解析参数字符串 "A:1;B:2" -> [{key:'A', value:'1'}]
+    parseParameters(rawParams) {
+      const parsed = [];
+      if (!rawParams) return parsed;
+      const pairs = rawParams.split(';');
+      pairs.forEach(pair => {
+        if (pair.trim()) {
+          const idx = pair.indexOf(':');
+          if (idx > -1) {
+            parsed.push({
+              key: pair.substring(0, idx).trim(),
+              value: pair.substring(idx + 1).trim()
+            });
+          }
+        }
+      });
+      return parsed;
+    },
+
+    // 格式化参数数组 [{key:'A', value:'1'}] -> "A:1;B:2"
+    stringifyParameters(paramsArray) {
+      if (!paramsArray || paramsArray.length === 0) return "";
+      return paramsArray.map(item => `${item.key}:${item.value}`).join(';');
+    },
+
+    // 辅助获取名称
+    getAlgorithmName(id) {
+      const algo = this.algorithmList.find(a => a.algorithmId === id);
+      return algo ? algo.algorithmName : (id || 'Unknown');
+    },
+    getBaseModelName(id) {
+      if (!id || id === 0) return 'None';
+      const m = this.listData.find(m => m.modelId === id);
+      return m ? m.modelName : 'Unknown';
+    },
+
+    // ================== 用户相关 (User Logic) ==================
+    
+    // 列表显示用户名
+    getUserName(userId) {
+      if (!userId) return 'N/A';
+      return this.userCache[userId] || `Loading... (${userId})`;
+    },
+
+    // 根据ID获取单个用户 (带缓存)
+    async fetchUserById(userId) {
+      if (!userId || this.userCache[userId]) return;
+      try {
+        const res = await axios.post('/api/findUserByUserId', { userId: String(userId) });
+        this.userCache[userId] = (res.data && res.data.userName) ? res.data.userName : `Unknown (${userId})`;
+      } catch (e) {
+        this.userCache[userId] = `Error (${userId})`;
+      }
+    },
+
+    // 批量获取列表中的用户名
+    async fetchUserNamesForList() {
+      const ids = [...new Set(this.listData.map(item => item.creatorId))].filter(id => id && !this.userCache[id]);
+      if (ids.length > 0) {
+        await Promise.all(ids.map(id => this.fetchUserById(id)));
+      }
+    },
+    
+    // 准备数据中的用户名 (用于编辑/详情回显)
+    async prepareUserNameForRow(row) {
+      if (!row.creatorId) return 'N/A';
+      if (this.userCache[row.creatorId]) return this.userCache[row.creatorId];
+      
+      // 缓存没有，主动请求一次
+      await this.fetchUserById(row.creatorId);
+      return this.userCache[row.creatorId];
+    },
+
+    // ================== 数据获取 (Data Fetching) ==================
     async fetchListData() { 
         this.loading = true; 
         try {
-            const res = await axios.get('/api/models/findAllModels'); 
-            this.listData = res.data; 
+            const [modelRes, algoRes] = await Promise.all([
+                axios.get('/api/model/findAllModels'),
+                axios.get('/api/algorithm/findAll')
+            ]);
+            
+            this.listData = modelRes.data;
+            // 适配算法接口返回
+            this.algorithmList = (algoRes.data.code === 200 || Array.isArray(algoRes.data)) 
+                                ? (algoRes.data.data || algoRes.data) : [];
+            
             this.applySorting(); 
+            this.fetchUserNamesForList();
         } catch(e) { console.error(e); }
         this.loading = false; 
     },
 
-    // 获取算法列表 (需要后端提供接口，假设为 /api/algorithm/findAll)
-    async fetchAlgorithms() {
-      try {
-        const res = await axios.get('/api/algorithm/findAll'); // 请确保后端有此接口
-        if(res.data.code === 200 || Array.isArray(res.data)) {
-             // 适配不同的返回结构
-             this.algorithmList = res.data.data || res.data; 
-        }
-      } catch (e) {
-        console.error("Failed to fetch algorithms", e);
-      }
-    },
+    // ================== 操作处理 (Handlers) ==================
+    
+    // 统一打开对话框入口
+    async openDialog(type, row) {
+      if (type === 'delete') {
+        this.selectedData = row;
+        this.deleteDialogVisible = true;
+      } else if (type === 'edit' || type === 'detail') {
+        // 准备通用数据
+        const parsedParams = this.parseParameters(row.parameter || row.parameters);
+        const userName = await this.prepareUserNameForRow(row);
+        
+        const preparedData = {
+            ...row,
+            pretrainModel: !!row.pretrainModelPath,
+            pretrainModelPath: row.pretrainModelPath || "",
+            parsedParameters: parsedParams,
+            userName: userName
+        };
 
-    getAlgorithmName(id) {
-        const algo = this.algorithmList.find(a => a.algorithmId === id);
-        return algo ? algo.algorithmName : id;
-    },
-
-    // ----------------- 用户查询 -----------------
-    async fetchUsers() {
-      try {
-        const response = await axios.get('/api/findUsers');
-        if (response.data.code === 200) {
-          this.allUsers = response.data.data;
-        }
-      } catch (error) { console.error(error); }
-    },
-    querySearchUsers(queryString, cb) {
-      const results = this.allUsers
-        .filter(user => user.userName.toLowerCase().includes(queryString.toLowerCase()))
-        .map(user => ({ value: user.userName, userId: user.userId }));
-      cb(results);
-    },
-    // 添加模型时的用户选择回调
-    handleUserSelectForAdd(item) {
-      this.modelAdding.userName = item.value;
-      this.modelAdding.creatorId = item.userId; // 获取 creatorId
-    },
-
-    // ----------------- 添加模型 (核心逻辑) -----------------
-    getCurrentUserId() {
-        // 示例：假设登录后将用户信息存为了 'user' 的 JSON 字符串
-        const userStr = localStorage.getItem('user'); 
-        if (userStr) {
-            const user = JSON.parse(userStr);
-            return user.userId; // 返回用户ID
-        }
-        return null;
-    },
-
-    modelAddingReset(){
-      this.modelAdding = {
-        modelName: "",
-        algorithmId: null,
-        modelPath: "",
-        extractLabels: "extract_labels.csv",
-        pretrainModel: false,
-        pretrainModelPath: "",
-        baseModel: 0,
-      };
-    },
-
-    async modelSave() {
-      // 校验
-      if(!this.modelAdding.modelName) return ElMessage.error("Model Name is required");
-      if(!this.modelAdding.algorithmId) return ElMessage.error("Algorithm is required");
-      if(!this.modelAdding.modelPath) return ElMessage.error("Model Path is required");
-
-      if(this.modelAdding.pretrainModel && !this.modelAdding.pretrainModelPath) {
-          return ElMessage.error("Pretrain Model Path is required when Pretrain is enabled");
-      }
-
-      const currentUserId = this.getCurrentUserId();
-      if (!currentUserId) {
-          return ElMessage.error("User not logged in or session expired.");
-      }
-
-      const data = this.modelAdding;
-      
-      // 使用 FormData 构造请求参数 (对应 @RequestParam)
-      const formData = new FormData();
-      formData.append('modelName', data.modelName);
-      formData.append('modelPath', data.modelPath);
-      // 如果开启预训练，传路径，否则传空字符串或不传(视后端逻辑，这里传空字符串)
-      formData.append('pretrainModelPath', data.pretrainModel ? data.pretrainModelPath : "");
-      formData.append('algorithmId', data.algorithmId);
-      formData.append('extractLabels', data.extractLabels);
-      formData.append('baseModel', data.baseModel || 0);
-      formData.append('creatorId', currentUserId);
-
-      try {
-        const response = await axios.post('api/models/addModel', formData);
-        if (response.data.code === 1 || response.data.code === 200) { // 根据Result类定义调整
-          ElMessage.success('Model added successfully');
-          this.addDialogVisible = false;
-          this.fetchListData();
-          this.modelAddingReset();
+        if (type === 'edit') {
+            this.modelEditing = { ...preparedData };
+            this.editDialogVisible = true;
         } else {
-          ElMessage.error(response.data.msg || 'Failed to add Model');
+            this.selectedData = preparedData;
+            this.detailsDialogVisible = true;
         }
-      } catch (error) {
-        console.error(error);
-        ElMessage.error('Network error or server error');
       }
     },
 
-    // ----------------- 其他通用方法 -----------------
-    handleSelectionChange(data) { this.selectedDatas = data; },
+    // 1. 保存编辑
+    async modelEditSave() {
+      if(!this.modelEditing.modelName) return ElMessage.error("Model Name is required");
+      
+      this.submitting = true;
+      const paramStr = this.stringifyParameters(this.modelEditing.parsedParameters);
+      
+      const fd = new FormData();
+      fd.append('modelId', this.modelEditing.modelId);
+      fd.append('modelName', this.modelEditing.modelName);
+      fd.append('modelPath', this.modelEditing.modelPath);
+      fd.append('pretrainModelPath', this.modelEditing.pretrainModel ? this.modelEditing.pretrainModelPath : "");
+      fd.append('algorithmId', this.modelEditing.algorithmId);
+      fd.append('extractLabels', this.modelEditing.extractLabels);
+      fd.append('creatorId', this.modelEditing.creatorId);
+      fd.append('parameter', paramStr);
+
+      try {
+        const res = await axios.post('/api/model/updateModel', fd);
+        this.handleResponse(res, 'Model updated', () => {
+            this.editDialogVisible = false;
+        });
+      } catch (e) { this.handleError(e); }
+      this.submitting = false;
+    },
+
+    // 2. 确认删除
+    async confirmDelete() {
+      this.submitting = true;
+      try {
+        const res = await axios.post('/api/model/deleteModel', null, { params: { modelId: this.selectedData.modelId } });
+        this.handleResponse(res, 'Deleted successfully', () => {
+            this.deleteDialogVisible = false;
+        });
+      } catch (e) { this.handleError(e); }
+      this.submitting = false;
+    },
+
+    // 3. 批量删除
+    async confirmBatchDelete() {
+      if (this.selectedDatas.length === 0) return;
+      this.submitting = true;
+      try {
+        const promises = this.selectedDatas.map(item => 
+            axios.post('/api/model/deleteModel', null, { params: { modelId: item.modelId } })
+        );
+        await Promise.all(promises);
+        ElMessage.success('Batch delete successful');
+        this.batchDeleteDialogVisible = false;
+        this.selectedDatas = [];
+        this.fetchListData();
+      } catch (e) { 
+        console.error(e);
+        ElMessage.warning('Partial success or error occurred.');
+        this.fetchListData();
+      }
+      this.submitting = false;
+    },
+
+    // ================== 通用逻辑 (Common) ==================
+    handleResponse(res, successMsg, callback) {
+        if (res.data.code === 1 || res.data.code === 200) {
+            ElMessage.success(successMsg);
+            if(callback) callback();
+            this.fetchListData();
+        } else {
+            ElMessage.error(res.data.msg || 'Operation failed');
+        }
+    },
+    handleError(e) { console.error(e); ElMessage.error('Network error'); },
+    
+    handleSelectionChange(val) { this.selectedDatas = val; },
     handleSortChange({ prop, order }) { this.sortProp = prop; this.sortOrder = order; this.applySorting(); },
     applySorting() {
       if (this.sortProp && this.sortOrder) {
         this.listData.sort((a, b) => {
-          const valueA = a[this.sortProp];
-          const valueB = b[this.sortProp];
-          return this.sortOrder === 'ascending' ? (valueA > valueB ? 1 : -1) : (valueA < valueB ? 1 : -1);
+          const vA = a[this.sortProp];
+          const vB = b[this.sortProp];
+          return this.sortOrder === 'ascending' ? (vA > vB ? 1 : -1) : (vA < vB ? 1 : -1);
         });
       }
       this.updatePaginatedDataList();
     },
     updatePaginatedDataList() {
       const start = (this.currentPage - 1) * this.pageSize;
-      const end = start + this.pageSize;
-      this.paginatedListData = this.listData.slice(start, end);
+      this.paginatedListData = this.listData.slice(start, start + this.pageSize);
     },
     handleSizeChange(val) { this.pageSize = val; this.updatePaginatedDataList(); },
     handleCurrentChange(val) { this.currentPage = val; this.updatePaginatedDataList(); },
-    formatDate(dateString) {
-      if(!dateString) return '';
-      return new Date(dateString).toLocaleString();
-    },
-    
-    // 简单的占位方法，具体实现参考原代码
-    showDetailsDialog(row) { this.selectedData = row; this.detailsDialogVisible = true; },
-    showEditDialog(row) { /* 需要根据新结构调整编辑逻辑 */ },
-    showDeleteDialog(row) { /* ... */ },
+    handleResize() { this.windowWidth = window.innerWidth; }
   },
   mounted() {
     this.fetchListData();
-    this.fetchUsers();
-    this.fetchAlgorithms(); // 获取算法列表用于下拉框
     window.addEventListener('resize', this.handleResize);
   },
   beforeUnmount() {
@@ -362,17 +470,4 @@ export default {
 </script>
 
 <style scoped>
-/* 保持原有样式 */
-.pagination {
-  margin-top: 20px;
-  justify-content: center;
-}
-.footer {
-    padding: 20px;
-}
-.footer-button-row {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-}
 </style>

@@ -14,6 +14,7 @@ public class Model {
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
   private java.sql.Timestamp createdTime;
   private long creatorId;
+  private String parameter;
 
 
   public long getModelId() {
@@ -95,5 +96,10 @@ public class Model {
   public void setCreatorId(long creatorId) {
     this.creatorId = creatorId;
   }
+
+
+  public String getParameter() { return parameter; }
+
+  public void setParameter(String parameter) { this.parameter = parameter; }
 
 }

@@ -7,4 +7,21 @@
         insert into models(algorithm_id, model_name, model_path, extract_labels, pretrain_model_path, base_model, creator_id)
         VALUES (#{algorithmId}, #{modelName}, #{modelPath}, #{extractLabels}, #{pretrainModelPath}, #{baseModel}, #{creatorId})
     </insert>
+    <update id="updateModel">
+        update model
+        <set>
+            <if test="modelName!=null"> model_name = #{modelName}, </if>
+            <if test="modelName!=null"> model_path = #{modelPath}, </if>
+            <if test="modelName!=null"> algorithm_id = #{algorithmId}, </if>
+            <if test="modelName!=null"> extract_labels = #{extractLabels}, </if>
+            <if test="modelName!=null"> pretrain_model_path = #{pretrainModelPath}, </if>
+            <if test="modelName!=null"> parameter = #{parameter}, </if>
+        </set>
+    </update>
+    <delete id="deleteModel">
+        delete model from model where model_id = #{modelId}
+    </delete>
+    <select id="getAllModels" resultType="com.unionbigdata.teaching.entity.Model">
+        select * from model
+    </select>
 </mapper>
