@@ -46,8 +46,6 @@ CREATE TABLE `sys_user`(
 );
 
 
-
-
 -- 3.1 算法表
 CREATE TABLE `algorithm` (
     `algorithm_id` INT AUTO_INCREMENT PRIMARY KEY   COMMENT '算法ID ',
@@ -75,6 +73,7 @@ CREATE TABLE `model` (
     `algorithm_id` INT                    NOT NULL  COMMENT '所属算法ID',
     `model_name` VARCHAR(255)                       COMMENT '模型实例名称',
     `model_path` TEXT                     NOT NULL  COMMENT '模型存储路径',
+    `parameter` TEXT 								COMMENT '模型参数配置',
     `extract_labels` TEXT                 NOT NULL  COMMENT '标签映射存储路径',
     `pretrain_model_path` TEXT                      COMMENT '预训练模型存储路径',
     `base_model` INT default 0                      COMMENT '基础模型ID',
@@ -83,7 +82,6 @@ CREATE TABLE `model` (
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`),
     FOREIGN KEY (`creator_id`) REFERENCES `sys_user`(`user_id`)
 );
-
 
 -- 4.1 任务表
 CREATE TABLE `task`(

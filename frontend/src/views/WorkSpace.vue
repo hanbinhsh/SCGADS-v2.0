@@ -351,18 +351,6 @@
                   :disabled="selectedTask?.status !== 2" block>
           {{ $t('navigateBar.Virtualization') }}
         </el-button>
-        
-        <!-- 复制链接按钮（我的分享TAB显示） -->
-        <el-button v-if="currentMobileTab === 'myShares'" type="info" 
-                  @click="copyShareLink(selectedTask)" block>
-          {{ $t('workSpace.CopyLink') }}
-        </el-button>
-        
-       <!-- 编辑按钮（我的分享TAB显示） -->
-        <el-button v-if="currentMobileTab === 'myShares'" type="warning" 
-                  @click="showEditShareDialog(selectedTask)" block>
-          {{ $t('Edit') }}
-        </el-button>      
 
         <!-- 详情按钮 -->
         <el-button type="primary" @click="showDetailDialog(selectedTask)" block>
@@ -474,8 +462,6 @@ export default {
     return {
       userData: JSON.parse(sessionStorage.getItem("userData")) || {},
       taskList: [], // 存储任务数据
-      shareList: [], // 分享数据
-      shareReceivedList: [], // 收到的分享数据
       paginatedTaskList: [], // 当前页的任务数据
       deleteDialogVisible: false,
       batchDeleteDialogVisible: false,
@@ -488,7 +474,6 @@ export default {
       sortOrder: '', // 当前排序方向
       sortProp: '', // 当前排序属性
       loading: false,
-      shareLoading: false,
       isRightColumnExpanded: false, // 控制右侧列表是否展开
       statusChart: null, // 存储ECharts实例
       isMobileView: false,
@@ -503,28 +488,7 @@ export default {
       showDeleteModelDialog: false,
 
       activeTab: 'tasks', // 当前激活的TAB
-      shareDialogVisible: false, // 分享对话框可见性
-      shareForm: {
-        dueTime: null,
-        accepter: '',
-        companyName: '', //  companyName
-        password: '',
-      },
       timeError: '',
-
-      // 新增分页变量
-      mySharesCurrentPage: 1,
-      mySharesPageSize: 10,
-      receivedSharesCurrentPage: 1,
-      receivedSharesPageSize: 10,
-
-      editForm: {
-        shareId: null,
-        password: '',
-        dueTime: null,
-        receiverName: null,
-        companyName: null,
-      },
 
       // 新增搜索相关属性
       filteredUsers: [],
@@ -535,36 +499,22 @@ export default {
       allCompanysIdName: {},
       allUsersIdName: {},
 
-      batchUnshareDialogVisible: false, // 批量取消分享对话框可见性
-      selectedMyShares: [], // 存储选中的分享项
-
       selectionError: false,
       // 移动端相关状态
       mobileActiveTab: 'tasks',
       mobileTaskCurrentPage: 1,
-      mobileShareCurrentPage: 1,
       mobileReceivedCurrentPage: 1,
       mobilePageSize: 5,
       currentMobileTab: 'tasks', // 当前选中的移动端TAB类型
     };
   },
   computed: {
-        // 移动端分页数据
-      mobilePaginatedTaskList() {
-        const start = (this.mobileTaskCurrentPage - 1) * this.mobilePageSize;
-        const end = start + this.mobilePageSize;
-        return this.taskList.slice(start, end);
-      },
-      mobilePaginatedShareList() {
-        const start = (this.mobileShareCurrentPage - 1) * this.mobilePageSize;
-        const end = start + this.mobilePageSize;
-        return this.shareList.slice(start, end);
-      },
-      mobilePaginatedReceivedList() {
-        const start = (this.mobileReceivedCurrentPage - 1) * this.mobilePageSize;
-        const end = start + this.mobilePageSize;
-        return this.shareReceivedList.slice(start, end);
-      },
+    // 移动端分页数据
+    mobilePaginatedTaskList() {
+      const start = (this.mobileTaskCurrentPage - 1) * this.mobilePageSize;
+      const end = start + this.mobilePageSize;
+      return this.taskList.slice(start, end);
+    },
     // 计算各状态任务数量
     pendingCount() {
       return this.taskList.filter(task => task.status === 0).length;
@@ -577,12 +527,6 @@ export default {
     },
     errorCount() {
       return this.taskList.filter(task => task.status === -1).length;
-    },
-    receivedShareCount() {
-      return this.shareReceivedList.length;
-    },
-    shareCount() {
-      return this.shareList.length;
     },
     // 获取错误任务列表
     completedTasks() {
@@ -600,31 +544,11 @@ export default {
         .sort((a, b) => new Date(b.create_time || b.createdAt) - new Date(a.create_time || a.createdAt))
       // .slice(0, 5); // 只显示最近5个
     },
-
-    // 新增计算属性
-    paginatedMySharesList() {
-      const start = (this.mySharesCurrentPage - 1) * this.mySharesPageSize;
-      const end = start + this.mySharesPageSize;
-      return this.shareList.slice(start, end);
-    },
-
-    paginatedReceivedSharesList() {
-      const start = (this.receivedSharesCurrentPage - 1) * this.receivedSharesPageSize;
-      const end = start + this.receivedSharesPageSize;
-      return this.shareReceivedList.slice(start, end);
-    },
   },
   methods: {
-
-      // 移动端分页处理
+    // 移动端分页处理
     handleMobileTaskCurrentChange(val) {
       this.mobileTaskCurrentPage = val;
-    },
-    handleMobileShareCurrentChange(val) {
-      this.mobileShareCurrentPage = val;
-    },
-    handleMobileReceivedCurrentChange(val) {
-      this.mobileReceivedCurrentPage = val;
     },
     
     // 显示移动端操作面板
@@ -634,140 +558,6 @@ export default {
       this.mobileActionSheetVisible = true;
     },
     
-    // 获取分享状态文本
-    getShareStatusText(share) {
-      if (!share) return '';
-      
-      if (!share.due_time) return this.$t('workSpace.Indefinite');
-      if (new Date() > new Date(share.due_time)) return this.$t('workSpace.Expired');
-      return this.$t('workSpace.Active');
-    },
-    
-    // 获取分享状态类型
-    getShareStatusType(share) {
-      if (!share) return 'info';
-      
-      if (!share.due_time) return 'success';
-      if (new Date() > new Date(share.due_time)) return 'danger';
-      return 'primary';
-    },
-    async verifyPassword(task, callback) {
-        if (!task.password) {
-          // 没有密码直接执行操作
-          callback();
-          return;
-        }
-      
-        try {
-          const { value } = await this.$prompt(this.$t('workSpace.EnterPassword'), this.$t('PasswordVerification'), {
-            inputType: 'password',
-            confirmButtonText: this.$t('Confirm'),
-            cancelButtonText: this.$t('Cancel'),
-            inputValidator: (value) => {
-              if (!value) return this.$t('workSpace.PasswordRequired');
-              return true;
-            }
-          });
-        
-          if (value === task.password) {
-            callback();
-          } else {
-            ElMessage.error(this.$t('workSpace.IncorrectPassword'));
-          }
-        } catch (error) {
-          // 用户取消输入
-      }
-      },    
-    // 处理"我的分享"TAB的选择变化
-    handleMySharesSelectionChange(selection) {
-      this.selectedMyShares = selection;
-    },
-    
-    // 显示批量取消分享对话框
-    showBatchUnshareDialog() {
-      if (this.selectedMyShares.length === 0) {
-        ElMessage.warning(this.$t('workSpace.SelectAtLeastOneShare'));
-        return;
-      }
-      this.batchUnshareDialogVisible = true;
-    },
-    
-    // 确认批量取消分享
-    async confirmBatchUnshare() {
-      this.batchUnshareDialogVisible = false;
-      let successCount = 0;
-      let errorCount = 0;
-      
-      // 循环调用取消分享API
-      for (const share of this.selectedMyShares) {
-        try {
-          const response = await axios.post(`/api/share/deleteShareByShareId`, { 
-            shareId: share.share_id 
-          });
-          
-          if (response.data.code === 200) {
-            successCount++;
-          } else {
-            console.error(`Failed to unshare ${share.task_name}:`, response.data.msg);
-            errorCount++;
-          }
-        } catch (error) {
-          console.error(`Failed to unshare ${share.task_name}:`, error);
-          errorCount++;
-        }
-      }
-      
-      // 显示结果通知
-      if (successCount > 0) {
-        ElMessage.success(`成功取消分享 ${successCount} 个任务`);
-      }
-      if (errorCount > 0) {
-        ElMessage.error(`取消分享失败 ${errorCount} 个任务`);
-      }
-      
-      // 刷新分享列表
-      this.fetchShareList();
-      this.selectedMyShares = []; // 清空选择
-    },
-    handleRecipientChange(field, isEdit = false) {
-      this.selectionError = false;
-      const form = isEdit ? this.editForm : this.shareForm;
-        
-      if (field === 'accepter' || field === 'receiverName') {
-        if (form[field]) {
-          // 如果选择了用户，清空公司
-          if (isEdit) this.editForm.companyName = '';
-          else this.shareForm.companyName = '';
-        }
-      } else if (field === 'companyName') {
-        if (form[field]) {
-          // 如果选择了公司，清空用户
-          if (isEdit) this.editForm.receiverName = '';
-          else this.shareForm.accepter = '';
-        }
-      }
-    },
-
-    // 清空选择
-    clearRecipient(field, isEdit = false) {
-      const form = isEdit ? this.editForm : this.shareForm;
-      form[field] = '';
-      this.selectionError = false;
-    },
-
-    // 验证选择
-    validateSelection(form) {
-      const hasUser = form.accepter || form.receiverName;
-      const hasCompany = form.companyName;
-
-      if (hasUser && hasCompany) {
-        this.selectionError = true;
-        return false;
-      }
-
-      this.selectionError = false;
-      return true;
-    },
     // 初始化过滤列表
     initializeFilteredLists() {
       // 确保数据存在且不为空
@@ -827,200 +617,6 @@ export default {
         );
       } else {
         this.filteredCompanies = allCompanies;
-      }
-    },
-    cancelEdit() {
-      this.editDialogVisible = false;
-      this.editForm = {
-        shareId: null,
-        password: '',
-        dueTime: null,
-        receiverName: null,
-        companyName: null,
-      };
-    },
-    async saveEdit() {
-      if (!this.validateSelection(this.editForm)) {
-          return;
-        }
-      try {
-        let userId = null;
-        let companyId = null;
-        // 验证接收者
-        if (this.editForm.receiverName) {
-          if (this.editForm.receiverName === this.userData.userName) {
-            ElMessage.error(this.$t('workSpace.CannotShareToSelf'));
-            return;
-          }
-
-          const userResponse = await axios.post(`/api/queryIfExistsUserByUserName?userName=${this.editForm.receiverName}`);
-          const userData = userResponse.data.data;
-          if (userData.state === 0) {
-            ElMessage.error(this.$t('workSpace.UserNotExist'));
-            return;
-          }
-          userId = userData.userId;
-        }
-
-        // 验证公司
-        if (this.editForm.companyName) {
-          const companyResponse = await axios.post(`/api/findCompanyByCompanyName?companyName=${this.editForm.companyName}`);
-          const companyData = companyResponse.data.data;
-          if (companyData.state === 0) {
-            ElMessage.error(this.$t('workSpace.CompanyNotExist'));
-            return;
-          }
-          companyId = companyData.userGroup.companyId;
-        }
-
-        const shareData = {
-          shareId: this.editForm.shareId,
-          dueTime: this.editForm.dueTime,
-          receiverId: userId ?? -2,
-          companyId: companyId ?? -2,
-          password: this.editForm.password,
-        };
-
-        const response = await axios.put('/api/share/updateShare', shareData);
-        
-        if (response.data.code === 200) {
-          ElMessage.success('分享设置更新成功');
-          this.Refresh();
-          this.editDialogVisible = false;
-        } else {
-          ElMessage.error(response.data.msg);
-        }
-      } catch (error) {
-        console.error('Failed to update share:', error);
-        ElMessage.error('更新分享设置失败');
-      }
-    },
-    showEditShareDialog(share) {
-      this.selectedShare = share;
-      this.editForm = {
-        shareId: share.share_id,
-        password: share.password || '',
-        dueTime: share.due_time || null,
-        receiverName: share.receiver_name || '',
-        companyName: share.company_name || '',
-      };
-      // 重置过滤列表
-      this.initializeFilteredLists();
-      this.editDialogVisible = true;
-    },
-    showShareDialog(task) {
-      this.selectedTask = task;
-      this.shareForm = {
-        dueTime: null,
-        accepter: '',
-        companyName: '',
-        password: ''
-      };
-      // 重置过滤列表
-      this.initializeFilteredLists();
-      this.shareDialogVisible = true;
-    },
-    async confirmShare() {
-      if (!this.validateSelection(this.shareForm)) {
-        return;
-        }
-      try {
-        let userId = null;
-        let companyId = null;
-
-        // 验证接收者
-        if (this.shareForm.accepter) {
-          if (this.shareForm.accepter === this.userData.userName) {
-            ElMessage.error(this.$t('workSpace.CannotShareToSelf'));
-            return;
-          }
-
-          const userResponse = await axios.post(`/api/queryIfExistsUserByUserName?userName=${this.shareForm.accepter}`);
-          const userData = userResponse.data.data;
-          if (userData.state === 0) {
-            ElMessage.error(this.$t('workSpace.UserNotExist'));
-            return;
-          }
-          console.log(userData);
-          userId = userData.userId;
-          console.log(userId);
-        }
-
-        // 验证公司
-        if (this.shareForm.companyName) {
-          const companyResponse = await axios.post(`/api/findCompanyByCompanyName?companyName=${this.shareForm.companyName}`);
-          const companyData = companyResponse.data.data;
-          if (companyData.state === 0) {
-            ElMessage.error(this.$t('workSpace.CompanyNotExist'));
-            return;
-          }
-          console.log(companyData);
-          companyId = companyData.userGroup.companyId;
-          console.log(companyId);
-        }
-
-        // 计算分享时间
-        const shareTime = dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss');
-        const dueTime = this.shareForm.dueTime;
-
-        // 创建分享
-        const shareData = {
-          taskId: this.selectedTask.task_id,
-          sharerId: this.userData.userId,
-          sharedTime: shareTime,
-          dueTime: dueTime,
-          receiverId: userId ?? -2,
-          companyId: companyId ?? -2,
-          password: this.shareForm.password,
-        };
-
-        // 发送请求
-        const response = await axios.post('/api/share/insertShare', [shareData]);
-
-        if (response.data.code === 200) {
-          ElMessage.success(this.$t('workSpace.ShareSuccess'));
-          this.fetchShareList();
-        } else {
-          ElMessage.error(response.data.msg);
-        }
-
-        this.shareDialogVisible = false;
-      } catch (error) {
-        console.error('Failed to share task:', error);
-        ElMessage.error(this.$t('workSpace.ShareFailed'));
-      }
-    },
-
-    async copyShareLink(share) {
-      const response = await axios.post(`/api/findTaskByShareId?shareId=${share.share_id}`);
-      const link = `${window.location.origin}/Virtualization?taskName=${response.data.data.taskName}`;
-      navigator.clipboard.writeText(link).then(() => {
-        ElMessage.success(this.$t('workSpace.LinkCopied'));
-      }).catch(() => {
-        ElMessage.error(this.$t('workSpace.CopyFailed'));
-      });
-    },
-
-    async showUnshareDialog(share) {
-      try {
-        await this.$confirm(this.$t('workSpace.ConfirmUnshare'), this.$t('Warning'), {
-          confirmButtonText: this.$t('Confirm'),
-          cancelButtonText: this.$t('Cancel'),
-          type: 'warning'
-        });
-
-        const response = await axios.post(`/api/share/deleteShareByShareId`, { shareId: share.share_id });
-        if (response.data.code === 200) {
-          ElMessage.success(this.$t('workSpace.UnshareSuccess'));
-          this.fetchShareList(); // 刷新分享列表
-        } else {
-          ElMessage.error(response.data.msg);
-        }
-      } catch (error) {
-        if (error !== 'cancel') {
-          console.error('Failed to unshare:', error);
-          ElMessage.error(this.$t('workSpace.UnshareFailed'));
-        }
       }
     },
 
@@ -1114,21 +710,7 @@ export default {
 
       return typeMap[type.split(':')[0]] || type;
     },
-
-    getShareProgress(startTime, dueTime) {
-      if (!startTime || !dueTime) return 100; // 处理异常情况，默认 100%
-
-      const start = new Date(startTime).getTime();
-      const end = new Date(dueTime).getTime();
-      const now = new Date().getTime();
-
-      if (now >= end) return 100; // 已过期
-      if (now <= start) return 0;  // 刚开始
-
-      return Math.min(100, ((now - start) / (end - start)) * 100); // 计算进度
-    },
     Refresh() {
-      this.fetchShareList();
       this.fetchTaskList();
       this.fetchModelList();
       this.findAllUserAndCompanys();
@@ -1145,37 +727,6 @@ export default {
           this.initStatusChart();
         }, 300); // 延迟 0.3 秒
       });
-    },
-    async fetchShareList() {
-      try {
-        this.shareLoading = true; // ShareLoading
-        const response = await axios.get("/api/share/findSharesByUserId?userID=" + this.userData.userId);
-        const responseReceived = await axios.get("/api/share/findSharesReceivedByUserId?userID=" + this.userData.userId);
-        if (response.data.code === 200 && responseReceived.data.code === 200) {
-          this.shareList = Object.values(response.data.data).map(item => {
-            return {
-              ...item,
-              due_time: item.due_time ? dayjs(item.due_time).format('YYYY-MM-DD HH:mm:ss') : null,
-              shared_time: item.shared_time ? dayjs(item.shared_time).format('YYYY-MM-DD HH:mm:ss') : null
-            };
-          });
-          this.shareReceivedList = Object.values(responseReceived.data.data).map(item => {
-            return {
-              ...item,
-              due_time: item.due_time ? dayjs(item.due_time).format('YYYY-MM-DD HH:mm:ss') : null,
-              shared_time: item.shared_time ? dayjs(item.shared_time).format('YYYY-MM-DD HH:mm:ss') : null
-            };
-          });
-          console.log("Share List:", this.shareList);
-          console.log("Share Received List:", this.shareReceivedList);
-        } else {
-          console.error("Failed to fetch share list:", response.data.msg + responseReceived.data.msg);
-        }
-        this.shareLoading = false;
-      } catch (error) {
-        console.error("Failed to fetch share list:", error);
-        this.shareLoading = false;
-      }
     },
     // 调整图表大小方法
     resizeCharts() {
@@ -1390,8 +941,6 @@ export default {
         this.isRightColumnExpanded = false;
       }
     },
-
-
     getTaskType(row) {
       if (!row) return '';
 
@@ -1413,23 +962,6 @@ export default {
       }
 
       return typeText || this.$t('taskType.Unknown');
-    },
-
-    // 新增分页处理方法
-    handleMySharesSizeChange(val) {
-      this.mySharesPageSize = val;
-    },
-
-    handleMySharesCurrentChange(val) {
-      this.mySharesCurrentPage = val;
-    },
-
-    handleReceivedSharesSizeChange(val) {
-      this.receivedSharesPageSize = val;
-    },
-
-    handleReceivedSharesCurrentChange(val) {
-      this.receivedSharesCurrentPage = val;
     },
 
     async findAllUserAndCompanys(){
