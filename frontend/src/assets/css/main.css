@@ -1,0 +1,394 @@
+.main-page {
+    /* scroll-snap-type: y mandatory; */
+    /* overflow-y: auto; */
+    overflow-x: hidden;
+    height: 100vh;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #aaa;
+    border-radius: 6px;
+}
+
+.fullscreen-mainpage-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    position: relative;
+    scroll-snap-align: start;
+}
+
+.logo-container {
+    text-align: center;
+}
+
+.logo {
+    width: 150px;
+    height: auto;
+}
+
+/* 分页组件样式 */
+.pagination {
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.fullscreen-section {
+    display: block;
+    min-height: 90%;
+    background-color: #f0f0f0;
+    position: relative;
+    scroll-snap-align: none;
+    padding: 15px 30px 30px 30px;
+    margin-top: 60px;
+}
+
+.page-name{
+    color: #3c3c3c;
+}
+
+.sidebar {
+  position: fixed;
+  display: flex;
+  height: 100vh;
+  float: left;
+  flex-direction: column;
+  justify-content: center; /* 垂直居中 */
+  /* width: 150px; */
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+  background-color: #fff;
+  transition: width 0.3s ease;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 10px;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+
+/* 按钮样式 */
+.footer-button-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.footer-action-button {
+  width: 120px;
+  transition: all 0.3s ease;
+}
+
+.footer-action-button:hover {
+  transform: scale(1.05);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .el-row {
+    flex-direction: column;
+  }
+
+  .footer-button-row {
+    justify-content: center;
+  }
+}
+
+.bottom-left-setting{
+  display: flex;
+  float: left;
+}
+
+.bottom-left-action-button {
+  width: 120px;
+  transition: all 0.3s ease;
+}
+
+.bottom-left-action-button:hover {
+  transform: scale(1.05);
+}
+
+.card-alart{
+  margin-bottom: 15px;
+  margin-left: 2px;
+  color: #e74c3c;
+  font-size: 12px;
+}
+
+/* 图片展示 */
+.image-container {
+  margin-top: 20px;
+  text-align: center;
+  padding: 10px;
+}
+
+.example-image {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Mobile navigation styles */
+.mobile-nav {
+  margin-top: 55px;
+  padding: 0;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #f0f9ff;
+}
+
+.dark-mode .mobile-nav {
+  background-color: #333;
+}
+
+.mobile-nav .el-menu {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  border-bottom: none;
+}
+
+.mobile-nav .el-menu-item {
+  align-items: center;
+}
+
+.mobile-nav .el-icon {
+  margin-right: 0;
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.mobile-nav .el-menu-item span {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+/* Make sure sidebar is hidden properly on smaller screens when not in mobile mode */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .bottom-left-action-button {
+    width: auto;
+    margin-right:10px;
+  }
+
+  .image-container{
+    padding: 0;
+    flex-direction: row;
+  }
+}
+
+.sidebar-toggle {
+  position: absolute;
+  right: 0;
+  top: 200px;
+  background-color: #409eff;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 0 0 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  z-index: 2;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.sidebar-toggle:hover {
+  width: 28px;
+  background-color: #66b1ff;
+}
+
+.sidebar-collapsed .sidebar {
+  box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.expanded-content {
+  margin-left: 64px;
+  width: calc(100% - 64px);
+}
+
+.pagination {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+/* 移动端分页样式优化 */
+@media (max-width: 768px) {
+  .pagination {
+    margin: 15px 0;
+    padding: 0 10px;
+  }
+  
+  /* 小屏幕分页器样式调整 */
+  .pagination :deep(.el-pagination) {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .pagination :deep(.el-pagination__total) {
+    margin-right: 10px;
+    font-size: 13px;
+  }
+  
+  .pagination :deep(.el-pager li) {
+    min-width: 28px;
+    height: 28px;
+    line-height: 28px;
+    font-size: 13px;
+  }
+  
+  .pagination :deep(.btn-prev),
+  .pagination :deep(.btn-next) {
+    min-width: 28px;
+    height: 28px;
+    line-height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    margin: 10px 0;
+    padding: 0 5px;
+  }
+  
+  /* 超小屏幕进一步简化 */
+  .pagination :deep(.el-pager li) {
+    min-width: 24px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 12px;
+  }
+  
+  .pagination :deep(.btn-prev),
+  .pagination :deep(.btn-next) {
+    min-width: 24px;
+    height: 24px;
+    line-height: 24px;
+  }
+  
+  /* 隐藏过多的页码，只显示关键页码 */
+  .pagination :deep(.el-pager) {
+    flex-wrap: wrap;
+  }
+}
+
+/* 其他原有样式保持不变 */
+.dialog-footer {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dialog-footer-desktop {
+  text-align: right;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.form-item {
+  margin-bottom: 15px;
+}
+
+.form-input {
+  width: 100%;
+}
+
+.footer {
+  margin-top: 20px;
+}
+
+.footer-button-row {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .el-dialog {
+    width: 95% !important;
+    margin: 0 auto;
+  }
+  
+  .dialog-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .dialog-footer > div {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  
+  .el-table {
+    font-size: 14px;
+  }
+
+  .fullscreen-section{
+    padding-bottom:70px;
+  }
+}
+
+/* 状态标签样式 */
+.share-status-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.share-status-indefinite {
+  background: #e6f7ff;
+  color: #1890ff;
+  border: 1px solid #91d5ff;
+}
+
+.share-status-expired {
+  background: #fff2f0;
+  color: #ff4d4f;
+  border: 1px solid #ffccc7;
+}
+
+.share-status-active {
+  background: #f6ffed;
+  color: #52c41a;
+  border: 1px solid #b7eb8f;
+}
