@@ -2,7 +2,7 @@ package com.unionbigdata.teaching.controller;
 
 import com.unionbigdata.teaching.common.Result;
 import com.unionbigdata.teaching.entity.Model;
-import com.unionbigdata.teaching.sevice.IModelService;
+import com.unionbigdata.teaching.service.IModelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

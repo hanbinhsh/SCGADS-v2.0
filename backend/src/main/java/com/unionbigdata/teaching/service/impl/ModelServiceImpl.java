@@ -1,8 +1,8 @@
-package com.unionbigdata.teaching.sevice.impl;
+package com.unionbigdata.teaching.service.impl;
 
 import com.unionbigdata.teaching.entity.Model;
 import com.unionbigdata.teaching.mapper.ModelMapper;
-import com.unionbigdata.teaching.sevice.IModelService;
+import com.unionbigdata.teaching.service.IModelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
