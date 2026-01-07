@@ -237,29 +237,6 @@
         </div>
       </template>
     </el-dialog>
-
-    <el-dialog
-      v-model="passwordDialogVisible"
-      title="权限验证"
-      width="30%"
-      :before-close="handleDialogClose"
-      align-center
-    >
-      <div>
-        <el-input
-          v-model="passwordInput"
-          type="password"
-          placeholder="请输入分享密码或上传者的登录密码"
-          show-password
-        />
-      </div>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="handleDialogCancel">取消</el-button>
-          <el-button type="primary" @click="handleDialogConfirm">确认</el-button>
-        </span>
-      </template>
-    </el-dialog>
   </el-container>
 </template>
 
@@ -338,9 +315,6 @@ export default {
       trainChart: null,
       currentTrainData: null,
       currentTrainType: '', // 'pretrain' 或 'train'
-
-      passwordDialogVisible: false,
-      passwordInput: '',
       pendingCheck: null,
     };
   },
@@ -743,43 +717,7 @@ export default {
     async downloadResult(taskName) {
       this.loading = true;
       this.taskName = taskName; // 确保 taskName 被赋值
-
-      // 如果不是上传任务者或者分享接受者（分为公司分享和用户分享）访问任务，弹框输入上传者用户密码
-      // 查询该任务是否属于该用户，或者是否为接收者
-      const userId = this.userData.userId
-
-      // 请求后端判断访问权限
-      const { data: hasAccess } = await axios.get('/api/checkAccessRight', {
-        params: { userId, taskName }
-      })
-
-      let access = hasAccess
-
-      if(userId == undefined){
-        access = false
-      }
-
-      if (!access) {
-        this.passwordInput = '';
-        this.passwordDialogVisible = true;
-        this.pendingCheck = async () => {
-          const { data: valid } = await axios.post('/api/checkPassword', null, {
-            params: {
-              taskName: this.taskName,
-              password: this.passwordInput
-            }
-          });
-          if (!valid) {
-            ElMessage.error('密码错误，无法访问任务结果');
-            return;
-          }
-          // 成功逻辑：例如允许访问
-          ElMessage.success('验证成功，可以访问');
-          this.nextDownload(taskName);
-        };
-      }else{
-        this.nextDownload(taskName);
-      }
+      this.nextDownload(taskName);
     },
     async nextDownload(taskName){
       try{
@@ -849,21 +787,6 @@ export default {
         this.resultFailVisible = true;
         console.log(e);
       }
-    },
-    handleDialogConfirm() {
-      if (!this.passwordInput.trim()) {
-        ElMessage.error('密码不能为空');
-        return;
-      }
-      this.passwordDialogVisible = false;
-      this.pendingCheck?.();
-    },
-    handleDialogCancel() {
-      this.passwordDialogVisible = false;
-      ElMessage.info('已取消操作');
-    },
-    handleDialogClose(done) {
-      done();
     },
     handlePageChange(page) {
       this.currentPage = page;
