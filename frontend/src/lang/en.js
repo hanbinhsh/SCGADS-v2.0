@@ -112,6 +112,9 @@ const en = {
     Parameters: "Parameters",
     AddModel: "Add Model"
   },
+  AlgorithmManage: {
+    AddAlgorithm: "Add Algorithm",
+  },
   Visualization: {
     Denoising: "Denoising",
     Example: "Example",
@@ -296,6 +299,20 @@ const en = {
       hash: "File Hash",
       file_name: "File Name",
       reference_count: "Reference Count"
+    },
+    algorithm: {
+      algorithm_id: "Algorithm ID",
+      algorithm_name: "Algorithm Name",
+      algorithm_type: "Algorithm Type",
+      predict_file_path: "Predict File Path",
+      train_file_path: "Train File Path",
+      figure_path: "Figure Path",
+      default_parameters: "Default Parameters",
+      remark: "Remark",
+      created_time: "Created Time",
+      user_name: "Upload Username",
+      company_name: "Company",
+      pretrain_model: "Pretrain Model"
     }
   },
   navigateBar: {
@@ -312,6 +329,7 @@ const en = {
     ManageTasks: 'Task Management',
     ManageModel: 'Model Management',
     SystemSettings: 'System Settings',
+    ManageAlgorithm: 'Algorithm Management',
     
     Applications: 'Applications',
     WorkSpace: 'Work Space',

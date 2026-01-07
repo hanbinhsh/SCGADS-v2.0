@@ -39,3 +39,5 @@ yarn-error.log*
 *.sw?
 
 /backend/target
+*.ckpt
+/backend/algorithm/annotation/*

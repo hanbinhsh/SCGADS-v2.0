@@ -80,6 +80,12 @@ const routes = [
     meta: { title: 'ManageTasks', requiresAuth:true, requiresLogin:true }
   },
   {
+    path: '/ManageAlgorithm',
+    name: 'ManageAlgorithm',
+    component: () => import('../views/ManageAlgorithm.vue'),
+    meta: { title: 'ManageAlgorithm', requiresAuth:true, requiresLogin:true }
+  },
+  {
     path: '/ManageModel',
     name: 'ManageModel',
     component: () => import('../views/ManageModel.vue'),

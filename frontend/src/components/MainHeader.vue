@@ -47,9 +47,13 @@
                     v-if="userData.userName && userData.isAdmin">
                     <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
                 </el-menu-item>
+                 <el-menu-item index="ManageAlgorithm" :class="{ 'is-active': activeIndex === 'ManageAlgorithm' }"
+                    v-if="userData.userName && userData.isAdmin">
+                    <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageAlgorithm') }}
+                </el-menu-item>
                 <el-menu-item index="ManageModel" :class="{ 'is-active': activeIndex === 'ManageModel' }"
                     v-if="userData.userName && userData.isAdmin">
-                    <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
+                    <font-awesome-icon :icon="['fas', 'square-binary']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
                 </el-menu-item>
                 <el-menu-item index="SystemSettings" :class="{ 'is-active': activeIndex === 'SystemSettings' }"
                     v-if="userData.userName && userData.isAdmin">

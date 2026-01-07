@@ -112,6 +112,9 @@ const zh =  {
     Parameters: "参数",
     AddModel: "添加模型"
   },
+  AlgorithmManage: {
+    AddAlgorithm: "添加算法",
+  },
   Visualization: {
     Denoising: "降噪对比",
     Example: "示例",
@@ -296,6 +299,20 @@ const zh =  {
       hash: "文件哈希值",
       file_name: "文件名",
       reference_count: "引用计数"
+    },
+    algorithm: {
+      algorithm_id: "算法ID",
+      algorithm_name: "算法名称",
+      algorithm_type: "算法类型",
+      predict_file_path: "预测文件路径",
+      train_file_path: "训练文件路径",
+      figure_path: "模型图路径",
+      default_parameters: "默认参数",
+      remark: "备注",
+      created_time: "创建时间",
+      user_name: "上传者",
+      company_name: "公司",
+      pretrain_model: "预训练模型"
     }
   },
   navigateBar: {
@@ -312,6 +329,7 @@ const zh =  {
     ManageTasks: '任务管理',
     ManageModel: '模型管理',
     SystemSettings: '系统设置',
+    ManageAlgorithm: '算法管理',
     
     Applications: '应用',
     WorkSpace: '仪表盘',

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unionbigdata.teaching.mapper.AlgorithmMapper">
+
+    <resultMap type="com.unionbigdata.teaching.entity.Algorithm" id="AlgorithmResult">
+        <id     property="algorithmId"      column="algorithm_id"      />
+        <result property="algorithmName"    column="algorithm_name"    />
+        <result property="algorithmType"    column="algorithm_type"    />
+        <result property="predictFilePath"  column="predict_file_path" />
+        <result property="trainFilePath"    column="train_file_path"   />
+        <result property="figurePath"       column="figure_path"       />
+        <result property="defaultParameters" column="default_parameters"/>
+        <result property="remark"           column="remark"            />
+        <result property="createdTime"      column="created_time"      />
+        <result property="userName"         column="user_name"         />
+        <result property="companyName"      column="company_name"      />
+        <result property="pretrainModel"    column="pretrain_model"    />
+    </resultMap>
+
+    <sql id="selectAlgorithmVo">
+        select algorithm_id, algorithm_name, algorithm_type, predict_file_path, train_file_path,
+               figure_path, default_parameters, remark, created_time, user_name, company_name, pretrain_model
+        from algorithm
+    </sql>
+
+    <select id="selectAlgorithmList" parameterType="com.unionbigdata.teaching.entity.Algorithm" resultMap="AlgorithmResult">
+        <include refid="selectAlgorithmVo"/>
+        <where>
+            <if test="algorithmName != null and algorithmName != ''">
+                and algorithm_name like concat('%', #{algorithmName}, '%')
+            </if>
+            <if test="algorithmType != null and algorithmType != ''">
+                and algorithm_type = #{algorithmType}
+            </if>
+        </where>
+        order by created_time desc
+    </select>
+
+    <insert id="insertAlgorithm" parameterType="com.unionbigdata.teaching.entity.Algorithm" useGeneratedKeys="true" keyProperty="algorithmId">
+        insert into algorithm
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="algorithmName != null">algorithm_name,</if>
+            <if test="algorithmType != null">algorithm_type,</if>
+            <if test="predictFilePath != null">predict_file_path,</if>
+            <if test="trainFilePath != null">train_file_path,</if>
+            <if test="figurePath != null">figure_path,</if>
+            <if test="defaultParameters != null">default_parameters,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="companyName != null">company_name,</if>
+            pretrain_model,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="algorithmName != null">#{algorithmName},</if>
+            <if test="algorithmType != null">#{algorithmType},</if>
+            <if test="predictFilePath != null">#{predictFilePath},</if>
+            <if test="trainFilePath != null">#{trainFilePath},</if>
+            <if test="figurePath != null">#{figurePath},</if>
+            <if test="defaultParameters != null">#{defaultParameters},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="companyName != null">#{companyName},</if>
+            #{pretrainModel},
+        </trim>
+    </insert>
+
+    <update id="updateAlgorithm" parameterType="com.unionbigdata.teaching.entity.Algorithm">
+        update algorithm
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="algorithmName != null">algorithm_name = #{algorithmName},</if>
+            <if test="algorithmType != null">algorithm_type = #{algorithmType},</if>
+            <if test="predictFilePath != null">predict_file_path = #{predictFilePath},</if>
+            <if test="trainFilePath != null">train_file_path = #{trainFilePath},</if>
+            <if test="figurePath != null">figure_path = #{figurePath},</if>
+            <if test="defaultParameters != null">default_parameters = #{defaultParameters},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            pretrain_model = #{pretrainModel},
+        </trim>
+        where algorithm_id = #{algorithmId}
+    </update>
+
+    <delete id="deleteAlgorithmById" parameterType="Long">
+        delete from algorithm where algorithm_id = #{algorithmId}
+    </delete>
+
+    <!-- 【新增】根据ID查询单个 -->
+    <select id="selectAlgorithmById" parameterType="Long" resultMap="AlgorithmResult">
+        <include refid="selectAlgorithmVo"/>
+        where algorithm_id = #{algorithmId}
+    </select>
+
+</mapper>
