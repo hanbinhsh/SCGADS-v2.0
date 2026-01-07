@@ -1,8 +1,8 @@
-package com.unionbigdata.teaching.sevice.impl;
+package com.unionbigdata.teaching.service.impl;
 
 import com.unionbigdata.teaching.entity.Task;
 import com.unionbigdata.teaching.mapper.TaskMapper;
-import com.unionbigdata.teaching.sevice.ITaskService;
+import com.unionbigdata.teaching.service.ITaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,4 +1,4 @@
-package com.unionbigdata.teaching.sevice;
+package com.unionbigdata.teaching.service;
 
 import com.unionbigdata.teaching.entity.Task;
 

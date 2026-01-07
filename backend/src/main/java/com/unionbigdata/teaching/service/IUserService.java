@@ -1,7 +1,6 @@
-package com.unionbigdata.teaching.sevice;
+package com.unionbigdata.teaching.service;
 
 import com.unionbigdata.teaching.entity.SysUser;
-import com.unionbigdata.teaching.vo.UserVO;
 
 import java.util.List;
 import java.util.Map;

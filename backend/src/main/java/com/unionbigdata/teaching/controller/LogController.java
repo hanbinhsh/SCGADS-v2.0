@@ -1,7 +1,7 @@
 package com.unionbigdata.teaching.controller;
 
 import com.unionbigdata.teaching.common.Result;
-import com.unionbigdata.teaching.sevice.ILogService;
+import com.unionbigdata.teaching.service.ILogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestBody;

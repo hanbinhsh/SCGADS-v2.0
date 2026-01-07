@@ -1,7 +1,7 @@
-package com.unionbigdata.teaching.sevice.impl;
+package com.unionbigdata.teaching.service.impl;
 
 import com.unionbigdata.teaching.mapper.LogMapper;
-import com.unionbigdata.teaching.sevice.ILogService;
+import com.unionbigdata.teaching.service.ILogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
