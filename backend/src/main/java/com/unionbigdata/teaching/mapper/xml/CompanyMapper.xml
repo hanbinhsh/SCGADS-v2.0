@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.unionbigdata.teaching.mapper.CompanyMapper">
+
+    <!-- 新增公司 -->
+    <insert id="insertCompany"
+            parameterType="com.unionbigdata.teaching.entity.Company">
+        INSERT INTO company (company_name, created_time)
+        VALUES (#{companyName}, #{createdTime})
+    </insert>
+
+    <!-- 查询所有公司 -->
+    <select id="selectAllCompany"
+            resultType="com.unionbigdata.teaching.entity.Company">
+        SELECT
+            company_id   AS companyId,
+            company_name AS companyName,
+            created_time AS createdTime
+        FROM company
+    </select>
+
+    <!-- 删除公司 -->
+    <delete id="deleteCompanyByID">
+        DELETE FROM company
+        WHERE company_id = #{companyID}
+    </delete>
+
+    <!-- 更新公司 -->
+    <update id="updateCompany"
+            parameterType="com.unionbigdata.teaching.entity.Company">
+        UPDATE company
+        SET company_name = #{companyName}
+        WHERE company_id = #{companyId}
+    </update>
+
+    <!-- 给用户分配公司（更新 sys_user.company_id） -->
+    <update id="addUserToCompany">
+        UPDATE sys_user
+        SET company_id = #{companyID}
+        WHERE user_id = #{userID}
+    </update>
+
+    <!-- 用户移出公司（company_id 置空） -->
+    <update id="removeUserFromCompany">
+        UPDATE sys_user
+        SET company_id = NULL
+        WHERE user_id = #{userID}
+          AND company_id = #{companyID}
+    </update>
+
+    <!-- 根据 userID 查询公司 -->
+    <select id="findCompanyByUserID"
+            resultType="com.unionbigdata.teaching.entity.Company">
+        SELECT c.company_id AS companyId,
+               c.company_name AS companyName,
+               c.created_time AS createdTime
+        FROM company c
+                 JOIN sys_user u ON c.company_id = u.company_id
+        WHERE u.user_id = #{userID}
+    </select>
+
+    <!-- 根据用户名查询公司 -->
+    <select id="findCompanyByUserName"
+            resultType="com.unionbigdata.teaching.entity.Company">
+        SELECT c.company_id AS companyId,
+               c.company_name AS companyName,
+               c.created_time AS createdTime
+        FROM company c
+                 JOIN sys_user u ON c.company_id = u.company_id
+        WHERE u.user_name = #{userName}
+    </select>
+
+    <!-- 根据公司名查询 -->
+    <select id="findCompanyByCompanyName"
+            resultType="com.unionbigdata.teaching.entity.Company">
+        SELECT
+            company_id   AS companyId,
+            company_name AS companyName,
+            created_time AS createdTime
+        FROM company
+        WHERE company_name = #{companyName}
+    </select>
+
+    <!-- 查询公司 ID -> 名称（用于下拉框） -->
+    <select id="selectAllCompanyIdName"
+            resultType="map">
+        SELECT company_id, company_name
+        FROM company
+    </select>
+
+    <!-- 查询某个公司的所有用户 -->
+    <select id="getCompanyUsers"
+            parameterType="long"
+            resultType="com.unionbigdata.teaching.entity.SysUser">
+
+        SELECT
+            user_id       AS userId,
+            user_name     AS userName,
+            psw,
+            email,
+            is_admin      AS isAdmin,
+            phone,
+            avatar,
+            company_id    AS companyId,
+            is_verified   AS isVerified
+        FROM sys_user
+        WHERE company_id = #{companyID}
+
+    </select>
+
+</mapper>
