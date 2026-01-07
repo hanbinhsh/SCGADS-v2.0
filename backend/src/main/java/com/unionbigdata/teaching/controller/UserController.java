@@ -29,7 +29,7 @@ public class UserController {
 
     @Resource
     private ITaskService taskServer;
-    
+
     @RequestMapping("/findUsers")
     @CrossOrigin(origins = "*")
     public Result<List<SysUser>> findUsers() {
