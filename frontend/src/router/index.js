@@ -68,22 +68,10 @@ const routes = [
     meta: { title: 'Profile', requiresLogin:true }
   },
   {
-    path: '/Feedback',
-    name: 'Feedback',
-    component: () => import('../views/FeedbackView.vue'),
-    meta: { title: 'Feedback', requiresLogin:true }
-  },
-  {
     path: '/ModelMarket',
     name: 'ModelMarket',
     component: () => import('../views/ModelMarket.vue'),
     meta: { title: 'ModelMarket', requiresLogin:true }
-  },
-  {
-    path: '/ManageFeedback',
-    name: 'ManageFeedback',
-    component: () => import('../views/ManageFeedback.vue'),
-    meta: { title: 'ManageFeedback', requiresAuth:true, requiresLogin:true }
   },
   {
     path: '/ManageTasks',
@@ -96,12 +84,6 @@ const routes = [
     name: 'ManageModel',
     component: () => import('../views/ManageModel.vue'),
     meta: { title: 'ManageModel', requiresAuth:true, requiresLogin:true }
-  },
-  {
-    path: '/ManageShare',
-    name: 'ManageShare',
-    component: () => import('../views/ManageShare.vue'),
-    meta: { title: 'ManageShare', requiresAuth:true, requiresLogin:true }
   },
   {
     path: '/SystemSettings',

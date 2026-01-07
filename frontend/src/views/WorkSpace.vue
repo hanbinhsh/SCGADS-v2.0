@@ -61,64 +61,6 @@
           </div>
         </el-card>
 
-        <!-- Card 2: MyShares -->
-        <el-card class="dashboard-card animate__animated animate__fadeInLeft"
-          :body-style="{ height: '100%', overflow: 'auto' }" v-loading="shareLoading">
-          <template #header>
-            <div class="card-header">
-              <span>{{ $t('workSpace.MyShares') }}</span>
-            </div>
-          </template>
-          <div class="success-tasks-list">
-            <div v-if="shareCount === 0" class="empty-state">
-              {{ $t('workSpace.Norecentsharesfound') }}
-            </div>
-            <div v-for="(data, index) in shareList" :key="index" class="success-task-item">
-              <div class="success-task-header">
-                <font-awesome-icon :style="{ color: getStatusColor(data.status) }" :icon="['fas', 'circle']" />
-                <span class="success-task-name">{{ data.task_name }}</span>
-
-                <el-button link type="info" size="small" @click="copyShareLink(data)" v-if="!isRightColumnExpanded" style="margin-left: auto">
-                  {{ $t('workSpace.CopyLink') }}
-                </el-button>
-                <el-button link type="primary" size="small" @click="showDetailDialog(data)" v-if="!isRightColumnExpanded">
-                  {{ $t('Detail') }}
-                </el-button>
-                <el-button link type="success" size="small" @click="showCharts(data.task_name)"
-                  :disabled="data.status !== 2" v-if="!isRightColumnExpanded">
-                  {{ $t('navigateBar.Virtualization') }}
-                </el-button>
-                <el-button link type="warning" size="small" @click="showEditShareDialog(data)" v-if="!isRightColumnExpanded">
-                  {{ $t('Edit') }}
-                </el-button>
-                <el-button link type="danger" size="small" @click="showUnshareDialog(data)"
-                  v-if="!isRightColumnExpanded">
-                  {{ $t('Delete') }}
-                </el-button>
-              </div>
-
-              <div class="success-task-details">
-                {{ formatDate(data.shared_time) }}
-                <span v-if="!data.due_time && !isRightColumnExpanded"
-                  class="share-status-badge share-status-indefinite"> {{
-                    $t('workSpace.Indefinite') }} </span>
-                <span v-if="data.due_time && !isRightColumnExpanded"
-                  style="font-size: 11px; color: #666; margin-left: auto;">
-                  {{ $t('workSpace.Expire') }}: {{ formatDate(data.due_time) }}
-                </span>
-                <span v-if="data.due_time && new Date() > new Date(data.due_time) && !isRightColumnExpanded"
-                  class="share-status-badge share-status-expired" style="margin-left: 10px"> {{ $t('workSpace.Expired')
-                  }}
-                </span>
-
-                <el-progress v-if="new Date() <= new Date(data.due_time) && !isRightColumnExpanded"
-                  :percentage="getShareProgress(data.shared_time, data.due_time)" type="line"
-                  style="margin-left: 10px; width: 80px;" :stroke-width="10" :show-text="false" />
-              </div>
-            </div>
-          </div>
-        </el-card>
-
         <!-- My Models -->
         <el-card class="dashboard-card animate__animated animate__fadeInLeft"
           :body-style="{ height: '100%', overflow: 'auto' }" v-loading="modelLoading">
@@ -148,54 +90,6 @@
                 <span v-if="model.remark && !isRightColumnExpanded" style="margin-left: 10px; color: #909399;">
                   {{ model.remark.length > 30 ? model.remark.substring(0, 30) + '...' : model.remark }}
                 </span>
-              </div>
-            </div>
-          </div>
-        </el-card>
-
-        <!-- Shares Received -->
-        <el-card class="dashboard-card animate__animated animate__fadeInLeft"
-          :body-style="{ height: '100%', overflow: 'auto' }" v-loading="shareLoading">
-          <template #header>
-            <div class="card-header">
-              <span>{{ $t('workSpace.SharesReceived') }}</span>
-            </div>
-          </template>
-          <div class="success-tasks-list">
-            <div v-if="receivedShareCount === 0" class="empty-state">
-              {{ $t('workSpace.Norecentreceivedsharesfound') }}
-            </div>
-            <div v-for="(data, index) in shareReceivedList" :key="index" class="success-task-item">
-              <div class="success-task-header">
-                <font-awesome-icon :style="{ color: getStatusColor(data.status) }" :icon="['fas', 'circle']" />
-                <span class="success-task-name">{{ data.task_name }}</span>
-
-                <el-button link type="primary" size="small" @click="showDetailDialog(data)" style="margin-left: auto;"
-                  v-if="!isRightColumnExpanded">
-                  {{ $t('Detail') }}
-                </el-button>
-                <el-button link type="success" size="small" @click="showCharts(data.task_name)"
-                  :disabled="data.status !== 2" v-if="!isRightColumnExpanded">
-                  {{ $t('navigateBar.Virtualization') }}
-                </el-button>
-              </div>
-
-              <div class="success-task-details">
-                {{ formatDate(data.shared_time) }}
-                <!-- 无限 -->
-                <span v-if="!data.due_time && !isRightColumnExpanded"
-                  class="share-status-badge share-status-indefinite"> {{
-                    $t('workSpace.Indefinite') }} </span>
-                <!-- 过期时间 -->
-                <span v-if="data.due_time && !isRightColumnExpanded" style="font-size: 11px; color: #666; margin-left: auto;">
-                  {{ $t('workSpace.Expire') }}: {{ formatDate(data.due_time) }}
-                </span>
-                <!-- 过期 -->
-                <span v-if="data.due_time && new Date() > new Date(data.due_time) && !isRightColumnExpanded"
-                  class="share-status-badge share-status-expired" style="margin-left: 10px"> {{ $t('workSpace.Expired') }} </span>
-                <el-progress v-if="new Date() <= new Date(data.due_time) && !isRightColumnExpanded"
-                  :percentage="getShareProgress(data.shared_time, data.due_time)" type="line"
-                  style="margin-left: 10px; width: 80px;" :stroke-width="10" :show-text="false" />
               </div>
             </div>
           </div>
@@ -230,7 +124,6 @@
 
         <!-- Expanded -->
         <div v-else class="expanded-task-list">
-          <!-- 新增TAB栏 - 三列布局 -->
           <el-tabs v-model="activeTab" type="card" class="right-column-tabs">
             <el-tab-pane :label="$t('workSpace.Tasks')" name="tasks">
               <!-- Original Full Table Layout -->
@@ -280,9 +173,6 @@
                       :disabled="row.status !== 2">
                       {{ $t('navigateBar.Virtualization') }}
                     </el-button>
-                    <el-button link type="info" size="small" @click="showShareDialog(row)">
-                      {{ $t('Share') }}
-                    </el-button>
                     <el-button link type="primary" size="small" @click="showDetailDialog(row)">
                       {{ $t('Detail') }}
                     </el-button>
@@ -309,357 +199,12 @@
                   </el-button>
                 </div>
               </div>
-            </el-tab-pane>
 
-            <!-- 我的分享 TAB -->
-            <el-tab-pane :label="$t('workSpace.MyShares')" name="myShares">
-              <el-table :data="paginatedMySharesList" style="width: 100%" @selection-change="handleMySharesSelectionChange"
-                @sort-change="handleSortChange" v-loading="shareLoading">
-                <el-table-column type="selection" width="55"></el-table-column>
-                <el-table-column prop="task_name" :label="$t('database.task.task_name')" sortable>
-                  <template #default="{ row }">
-                    <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                    {{ row.task_name }}
-                  </template>
-                </el-table-column>
-                <!-- 新增：被分享者列 -->
-                <el-table-column prop="accepter_name" :label="$t('workSpace.Recipient')" sortable>
-                  <template #default="{ row }">
-                    <span v-if="row.receiver_name">{{ row.receiver_name }}</span>
-                    <span v-else-if="row.company_name" style="color: #409EFF;">{{ row.company_name }} (公司)</span>
-                    <span v-else style="color: #67C23A;">公开分享</span>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="status" :label="$t('database.task.status')" sortable>
-                  <template #default="{ row }">
-                    <el-tag :type="statusType(row.status)">
-                      {{ statusText(row.status) }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="shared_time" :label="$t('database.share.shared_time')" sortable width="160">
-                  <template #default="{ row }">
-                    {{ formatDate(row.shared_time) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="due_time" :label="$t('database.share.due_time')" sortable width="160">
-                  <template #default="{ row }">
-                    <span v-if="row.due_time">{{ formatDate(row.due_time) }}</span>
-                    <span v-else style="color: #67C23A;">{{ $t('workSpace.Indefinite') }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="status" :label="$t('Status')" sortable width="100">
-                  <template #default="{ row }">
-                    <span v-if="!row.due_time" class="share-status-badge share-status-indefinite">
-                      {{ $t('workSpace.Indefinite') }}
-                    </span>
-                    <span v-else-if="new Date() > new Date(row.due_time)"
-                      class="share-status-badge share-status-expired">
-                      {{ $t('workSpace.Expired') }}
-                    </span>
-                    <span v-else class="share-status-badge share-status-active">
-                      {{ $t('workSpace.Active') }}
-                    </span>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="password" :label="$t('database.share.password')" width="100">
-                  <template #default="{ row }">
-                    <el-tag v-if="row.password" type="warning" size="small">有密码</el-tag>
-                    <el-tag v-else type="success" size="small">无密码</el-tag>
-                  </template>
-                </el-table-column>
-
-                <el-table-column fixed="right" :label="$t('Operations')" width="330">
-                  <template #default="{ row }">
-                    <el-button link type="info" size="small" @click="copyShareLink(row)">
-                      {{ $t('workSpace.CopyLink') }}
-                    </el-button>
-                    <el-button link type="success" size="small" @click="showCharts(row.task_name)"
-                      :disabled="row.status !== 2">
-                      {{ $t('navigateBar.Virtualization') }}
-                    </el-button>
-                    <el-button link type="primary" size="small" @click="showDetailDialog(row)">
-                      {{ $t('Detail') }}
-                    </el-button>
-                    <el-button link type="warning" size="small" @click="showEditShareDialog(row)">
-                      {{ $t('Edit') }}
-                    </el-button>
-                    <el-button link type="danger" size="small" @click="showUnshareDialog(row)">
-                      {{ $t('workSpace.Unshare') }}
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-
-              <el-pagination class="pagination" @size-change="handleMySharesSizeChange"
-                @current-change="handleMySharesCurrentChange" :current-page="mySharesCurrentPage"
-                :page-sizes="[5, 10, 20, 50]" :page-size="mySharesPageSize"
-                layout="total, sizes, prev, pager, next, jumper" :total="shareList.length">
-              </el-pagination>
-              <!-- 批量取消分享对话框 -->
-              <el-dialog v-model="batchUnshareDialogVisible" :title="$t('Warning')" width="500" align-center>
-                <span>{{ $t('workSpace.BatchUnshareConfirm', { count: selectedMyShares.length }) }}</span>
-                <template #footer>
-                  <div class="dialog-footer">
-                    <el-button @click="batchUnshareDialogVisible = false">{{ $t('Cancel') }}</el-button>
-                    <el-button type="danger" @click="confirmBatchUnshare">{{ $t('Confirm') }}</el-button>
-                  </div>
-                </template>
-              </el-dialog>             
-
-              <!-- Button Row -->
-              <div class="footer">
-                <div class="footer-button-row">
-                  <el-button type="success" @click="Refresh">
-                    {{ $t('Refresh') }}
-                  </el-button>
-                  <el-button type="danger" @click="showBatchUnshareDialog" :disabled="selectedMyShares.length === 0">
-                    {{ $t('BatchDelete') }}
-                  </el-button>
-                </div>
-              </div>
-            </el-tab-pane>
-
-            <!-- 收到的分享 TAB -->
-            <el-tab-pane :label="$t('workSpace.SharesReceived')" name="receivedShares">
-              <el-table :data="paginatedReceivedSharesList" style="width: 100%" v-loading="shareLoading">
-                <el-table-column prop="task_name" :label="$t('database.task.task_name')" sortable>
-                  <template #default="{ row }">
-                    <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                    {{ row.task_name }}
-                  </template>
-                </el-table-column>
-                <!-- 新增：任务类型列 -->
-                <el-table-column :label="$t('database.task.type')" sortable>
-                  <template #default="{ row }">
-                    {{ (row.type?.split(':')[1] || "") === "single" ? $t('taskType.Singleomic') :
-                      (row.type?.split(':')[1] || "") === "multi" ? $t('taskType.Multiomics') :
-                        (row.type?.split(':')[1] || "") === "deno" ? $t('taskType.Denoising') : $t('taskType.Unknown') }}
-                    {{ (row.type?.split(':')[0] || "") === "annotation" ? $t('taskType.Annotation') :
-                      (row.type?.split(':')[0] || "") === "training" ? $t('taskType.Training') :
-                        (row.type?.split(':')[0] || "") === "denoising" ? "" : $t('taskType.Unknown')}}
-                  </template>
-                </el-table-column>
-                <!-- 新增：状态列（任务状态） -->
-                <el-table-column prop="status" :label="$t('database.task.status')" sortable>
-                  <template #default="{ row }">
-                    <el-tag :type="statusType(row.status)">
-                      {{ statusText(row.status) }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="shared_time" :label="$t('database.share.shared_time')" sortable>
-                  <template #default="{ row }">
-                    {{ formatDate(row.shared_time) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="due_time" :label="$t('database.share.due_time')" sortable>
-                  <template #default="{ row }">
-                    <span v-if="row.due_time">{{ formatDate(row.due_time) }}</span>
-                    <span v-else style="color: #67C23A;">{{ $t('workSpace.Indefinite') }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="sharer_name" :label="$t('workSpace.Sharer')" sortable>
-                  <template #default="{ row }">
-                    {{ row.user_name || $t('workSpace.Unknown') }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="status" :label="$t('Status')" sortable>
-                  <template #default="{ row }">
-                    <span v-if="!row.due_time" class="share-status-badge share-status-indefinite">
-                      {{ $t('workSpace.Indefinite') }}
-                    </span>
-                    <span v-else-if="new Date() > new Date(row.due_time)"
-                      class="share-status-badge share-status-expired">
-                      {{ $t('workSpace.Expired') }}
-                    </span>
-                    <span v-else class="share-status-badge share-status-active">
-                      {{ $t('workSpace.Active') }}
-                    </span>
-                  </template>
-                </el-table-column>
-                <el-table-column fixed="right" :label="$t('Operations')" width="200">
-                  <template #default="{ row }">
-                    <el-button link type="success" size="small" @click="showCharts(row.task_name)"
-                      :disabled="row.status !== 2">
-                      {{ $t('navigateBar.Virtualization') }}
-                    </el-button>
-                    <el-button link type="primary" size="small" @click="showDetailDialog(row)">
-                      {{ $t('Detail') }}
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-
-              <el-pagination class="pagination" @size-change="handleReceivedSharesSizeChange"
-                @current-change="handleReceivedSharesCurrentChange" :current-page="receivedSharesCurrentPage"
-                :page-sizes="[5, 10, 20, 50]" :page-size="receivedSharesPageSize"
-                layout="total, sizes, prev, pager, next, jumper" :total="shareReceivedList.length">
-              </el-pagination>
-              <!-- Button Row -->
-              <div class="footer">
-                <div class="footer-button-row">
-                  <el-button type="success" @click="Refresh">
-                    {{ $t('Refresh') }}
-                  </el-button>
-                </div>
-              </div>
             </el-tab-pane>
           </el-tabs>
         </div>
       </div>
     </div>
-
-    <!-- 分享对话框 -->
-    <el-dialog v-model="shareDialogVisible" :title="$t('workSpace.ShareTask')" width="500px" align-center>
-      <el-form :model="shareForm" label-width="120px">
-        <el-form-item :label="$t('workSpace.Expiration')">
-          <el-date-picker v-model="shareForm.dueTime" type="datetime" placeholder="选择到期时间"
-            format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" clearable />
-          <div style="color: #909399; font-size: 12px; margin-left: 5px;">
-            留空表示永久分享
-          </div>
-        </el-form-item>
-
-        <el-form-item :label="$t('workSpace.Recipient')">
-          <el-select
-            v-model="shareForm.accepter"
-            :placeholder="$t('workSpace.RecipientPlaceholder')"
-            filterable
-            clearable
-            :filter-method="filterUsers"
-            @change="handleRecipientChange('accepter')"
-            @clear="clearRecipient('accepter')"
-          >
-            <el-option
-              v-for="user in filteredUsers"
-              :key="user.user_id"
-              :label="user.user_name"
-              :value="user.user_name"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item :label="$t('workSpace.Company')">
-          <el-select
-            v-model="shareForm.companyName"
-            :placeholder="$t('workSpace.CompanyPlaceholder')"
-            filterable
-            clearable
-            :filter-method="filterCompanies"
-            @change="handleRecipientChange('companyName')"
-            @clear="clearRecipient('companyName')"
-          >
-            <el-option
-              v-for="company in filteredCompanies"
-              :key="company.company_id"
-              :label="company.company_name"
-              :value="company.company_name"
-            />
-          </el-select>
-        </el-form-item>
-
-        <div v-if="selectionError" class="selection-error">
-          <el-alert :title="$t('workSpace.SelectOnlyOneError')" type="error" show-icon :closable="false" />
-        </div>
-
-        <el-form-item :label="$t('workSpace.Password')">
-          <el-input v-model="shareForm.password" type="password" :placeholder="$t('workSpace.PasswordPlaceholder')"
-            show-password clearable>
-          </el-input>
-          <div class="password-hint">{{ $t('workSpace.PasswordHint') }}</div>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="shareDialogVisible = false">{{ $t('Cancel') }}</el-button>
-          <el-button type="primary" @click="confirmShare">{{ $t('Confirm') }}</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 编辑分享对话框 -->
-    <el-dialog
-      v-model="editDialogVisible" 
-      :title="`编辑分享设置`" 
-      align-center
-      width="500px"
-    >
-      <el-form :model="editForm" label-width="120px">
-        
-        <el-form-item label="到期时间">
-          <el-date-picker
-            v-model="editForm.dueTime"
-            type="datetime"
-            placeholder="选择到期时间"
-            format="YYYY-MM-DD HH:mm:ss"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            clearable
-          />
-          <div style="color: #909399; font-size: 12px; margin-left: 5px;">
-            留空表示永久分享
-          </div>
-        </el-form-item>
-        <el-form-item :label="$t('workSpace.Recipient')">
-          <el-select
-            v-model="editForm.receiverName"
-            :placeholder="$t('workSpace.RecipientPlaceholder')"
-            filterable
-            clearable
-            :filter-method="filterUsers"
-            @change="handleRecipientChange('receiverName', true)"
-            @clear="clearRecipient('receiverName', true)"
-          >
-            <el-option
-              v-for="user in filteredUsers"
-              :key="user.user_id"
-              :label="user.user_name"
-              :value="user.user_name"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item :label="$t('workSpace.Company')">
-          <el-select
-            v-model="editForm.companyName"
-            :placeholder="$t('workSpace.CompanyPlaceholder')"
-            filterable
-            clearable
-            :filter-method="filterCompanies"
-            @change="handleRecipientChange('companyName', true)"
-            @clear="clearRecipient('companyName', true)"
-          >
-            <el-option
-              v-for="company in filteredCompanies"
-              :key="company.company_id"
-              :label="company.company_name"
-              :value="company.company_name"
-            />
-          </el-select>
-        </el-form-item>
-
-        <div v-if="selectionError" class="selection-error">
-          <el-alert :title="$t('workSpace.SelectOnlyOneError')" type="error" show-icon :closable="false" />
-        </div>
-
-        <el-form-item label="密码设置">
-          <el-input
-          v-model="editForm.password"
-          placeholder="留空表示无密码保护"
-          show-password
-          clearable
-          ></el-input>
-          <div class="password-hint">{{ $t('workSpace.PasswordHint') }}</div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="cancelEdit">取消</el-button>
-          <el-button type="primary" @click="saveEdit">保存</el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 批量删除确认对话框 -->
     <el-dialog v-model="batchDeleteDialogVisible" :title="$t('BatchDeleteConfirmation')" width="500" align-center>
@@ -771,72 +316,6 @@
                            layout="prev, pager, next" :total="taskList.length">
             </el-pagination>
           </el-tab-pane>
-
-          <!-- 我的分享 TAB -->
-          <el-tab-pane :label="$t('workSpace.MyShares')" name="myShares">
-          <el-table :data="mobilePaginatedShareList" style="width: 100%" v-loading="shareLoading">
-            <el-table-column prop="task_name" :label="$t('database.task.task_name')">
-              <template #default="{ row }">
-                <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                {{ row.task_name }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" :label="$t('Status')">
-              <template #default="{ row }">
-                <el-tag :type="getShareStatusType(row)">
-                  {{ getShareStatusText(row) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column fixed="right" :label="$t('Operations')" width="60">
-              <template #default="{ row }">
-                <el-button link type="primary" size="small" @click="showMobileActionSheet(row, 'myShares')">
-                  <el-icon>
-                    <MoreFilled />
-                  </el-icon>
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <el-pagination class="pagination" @current-change="handleMobileShareCurrentChange" 
-                         :current-page="mobileShareCurrentPage" :page-size="mobilePageSize" 
-                         layout="prev, pager, next" :total="shareList.length">
-          </el-pagination>
-          </el-tab-pane>
-
-          <!-- 收到的分享 TAB -->
-          <el-tab-pane :label="$t('workSpace.SharesReceived')" name="receivedShares">
-          <el-table :data="mobilePaginatedReceivedList" style="width: 100%" v-loading="shareLoading">
-            <el-table-column prop="task_name" :label="$t('database.task.task_name')">
-              <template #default="{ row }">
-                <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                {{ row.task_name }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" :label="$t('Status')">
-              <template #default="{ row }">
-                <el-tag :type="getShareStatusType(row)">
-                  {{ getShareStatusText(row) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column fixed="right" :label="$t('Operations')" width="60">
-              <template #default="{ row }">
-                <el-button link type="primary" size="small" @click="showMobileActionSheet(row, 'receivedShares')">
-                  <el-icon>
-                    <MoreFilled />
-                  </el-icon>
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <el-pagination class="pagination" @current-change="handleMobileReceivedCurrentChange" 
-                         :current-page="mobileReceivedCurrentPage" :page-size="mobilePageSize" 
-                         layout="prev, pager, next" :total="shareReceivedList.length">
-          </el-pagination>
-          </el-tab-pane>
         </el-tabs>
       </el-drawer>
 
@@ -864,18 +343,6 @@
           <span>{{ (selectedTask?.end_time && selectedTask?.status === 2) ? formatDate(selectedTask?.end_time) :
             $t('Notcompletedyet') }}</span>
         </div>
-        
-        <!-- 分享状态信息 -->
-        <div v-if="currentMobileTab !== 'tasks'" class="detail-item">
-          <span class="detail-label">{{ $t('workSpace.ShareStatus') }}:</span>
-          <el-tag :type="getShareStatusType(selectedTask)">
-            {{ getShareStatusText(selectedTask) }}
-          </el-tag>
-        </div>
-        <div v-if="currentMobileTab !== 'tasks' && selectedTask?.due_time" class="detail-item">
-          <span class="detail-label">{{ $t('workSpace.Expire') }}:</span>
-          <span>{{ formatDate(selectedTask.due_time) }}</span>
-        </div>
       </div>
       
       <div class="mobile-action-buttons">
@@ -885,31 +352,21 @@
           {{ $t('navigateBar.Virtualization') }}
         </el-button>
         
-        <!-- 分享按钮（仅任务TAB显示） -->
-        <el-button v-if="currentMobileTab === 'tasks'" type="primary" 
-                  @click="showShareDialog(selectedTask)" block>
-          {{ $t('Share') }}
-        </el-button>
-        
         <!-- 复制链接按钮（我的分享TAB显示） -->
         <el-button v-if="currentMobileTab === 'myShares'" type="info" 
                   @click="copyShareLink(selectedTask)" block>
           {{ $t('workSpace.CopyLink') }}
         </el-button>
         
+       <!-- 编辑按钮（我的分享TAB显示） -->
+        <el-button v-if="currentMobileTab === 'myShares'" type="warning" 
+                  @click="showEditShareDialog(selectedTask)" block>
+          {{ $t('Edit') }}
+        </el-button>      
+
         <!-- 详情按钮 -->
         <el-button type="primary" @click="showDetailDialog(selectedTask)" block>
           {{ $t('Detail') }}
-        </el-button>
-        
-        <!-- 删除/取消分享按钮 -->
-        <el-button v-if="currentMobileTab === 'tasks'" type="danger" 
-                  @click="showDeleteDialog(selectedTask)" block>
-          {{ $t('Delete') }}
-        </el-button>
-        <el-button v-else-if="currentMobileTab === 'myShares'" type="danger" 
-                  @click="showUnshareDialog(selectedTask)" block>
-          {{ $t('workSpace.Unshare') }}
         </el-button>
       </div>
       </el-dialog>
@@ -2049,7 +1506,7 @@ export default {
   padding: 20px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-rows: repeat(1, 1fr);
   gap: 20px;
   overflow-y: auto;
   transition: width 0.3s ease;

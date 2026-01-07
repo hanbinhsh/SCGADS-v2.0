@@ -43,10 +43,6 @@
                     v-if="userData?.isAdmin">
                     <font-awesome-icon :icon="['fas', 'list-check']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageTasks') }}
                 </el-menu-item>
-                <el-menu-item index="ManageFeedback" :class="{ 'is-active': activeIndex === 'ManageFeedback' }"
-                    v-if="userData.userName && userData.isAdmin">
-                    <font-awesome-icon :icon="['far', 'message']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageFeedbacks') }}
-                </el-menu-item>
                 <el-menu-item index="ManageLogs" :class="{ 'is-active': activeIndex === 'ManageLogs' }"
                     v-if="userData.userName && userData.isAdmin">
                     <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
@@ -54,10 +50,6 @@
                 <el-menu-item index="ManageModel" :class="{ 'is-active': activeIndex === 'ManageModel' }"
                     v-if="userData.userName && userData.isAdmin">
                     <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
-                </el-menu-item>
-                <el-menu-item index="ManageShare" :class="{ 'is-active': activeIndex === 'ManageShare' }"
-                    v-if="userData.userName && userData.isAdmin">
-                    <font-awesome-icon :icon="['fas', 'share-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageShare') }}
                 </el-menu-item>
                 <el-menu-item index="SystemSettings" :class="{ 'is-active': activeIndex === 'SystemSettings' }"
                     v-if="userData.userName && userData.isAdmin">
@@ -77,10 +69,6 @@
             </el-menu-item>
             <el-menu-item index="Virtualization" :class="{ 'is-active': activeIndex === 'Virtualization' }">
                 {{ $t('navigateBar.Virtualization') }}
-            </el-menu-item>
-            <el-menu-item index="Feedback" :class="{ 'is-active': activeIndex === 'Feedback' }"
-                v-if="userData.userName">
-                {{ $t('navigateBar.Feedback') }}
             </el-menu-item>
             <div class="dark-mode-toggle">
                 <el-switch id="dark" v-model="isDarkMode" :active-icon="Sunny" :inactive-icon="Moon" inline-prompt
@@ -173,17 +161,11 @@
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageTasks' }" @click="navigateTo('ManageTasks')">
                                 <font-awesome-icon :icon="['fas', 'list-check']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageTasks') }}
                             </div>
-                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageFeedback' }" @click="navigateTo('ManageFeedback')">
-                                <font-awesome-icon :icon="['far', 'message']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageFeedbacks') }}
-                            </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageLogs' }" @click="navigateTo('ManageLogs')">
                                 <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageModel' }" @click="navigateTo('ManageModel')">
                                 <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
-                            </div>
-                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageShare' }" @click="navigateTo('ManageShare')">
-                                <font-awesome-icon :icon="['fas', 'share-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageShare') }}
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'SystemSettings' }" @click="navigateTo('SystemSettings')">
                                 <font-awesome-icon :icon="['fas', 'gear']" />&nbsp;&nbsp;{{ $t('navigateBar.SystemSettings') }}
@@ -200,9 +182,6 @@
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'Upload' }" @click="navigateTo('Upload')">
                                 <font-awesome-icon :icon="['fas', 'upload']" />&nbsp;&nbsp;{{ $t('navigateBar.Upload') }}
-                            </div>
-                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'Feedback' }" @click="navigateTo('Feedback')">
-                                <font-awesome-icon :icon="['far', 'comment-dots']" />&nbsp;&nbsp;{{ $t('navigateBar.Feedback') }}
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'Virtualization' }" @click="navigateTo('Virtualization')">
                                 <font-awesome-icon :icon="['fas', 'magnifying-glass-chart']" />&nbsp;&nbsp;{{ $t('navigateBar.Virtualization') }}
