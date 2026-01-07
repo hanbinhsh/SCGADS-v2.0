@@ -2,13 +2,9 @@ package com.unionbigdata.teaching.controller;
 
 import com.unionbigdata.teaching.common.Result;
 import com.unionbigdata.teaching.entity.SysUser;
-import com.unionbigdata.teaching.entity.Task;
-import com.unionbigdata.teaching.sevice.ILogService;
-import com.unionbigdata.teaching.sevice.ITaskService;
-import com.unionbigdata.teaching.sevice.IUserService;
-import com.unionbigdata.teaching.vo.UserVO;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import com.unionbigdata.teaching.service.ILogService;
+import com.unionbigdata.teaching.service.ITaskService;
+import com.unionbigdata.teaching.service.IUserService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
