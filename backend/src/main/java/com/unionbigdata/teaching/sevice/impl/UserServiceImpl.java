@@ -40,7 +40,7 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
-    public void register(SysUser scmoannouser) {userMapper.register(scmoannouser);}
+    public void register(SysUser user) {userMapper.register(user);}
 
     @Override
     public SysUser findUserByEmail(String email) {
@@ -53,8 +53,8 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
-    public void updateUser(SysUser scmoannouser) {
-        userMapper.updateUser(scmoannouser);
+    public void updateUser(SysUser user) {
+        userMapper.updateUser(user);
     }
 
     @Override

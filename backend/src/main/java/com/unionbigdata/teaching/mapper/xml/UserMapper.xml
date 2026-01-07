@@ -7,7 +7,7 @@
         values (#{userName},#{psw},#{email},#{isAdmin},#{phone})
     </insert>
     <update id="updateUser">
-        UPDATE scMoAnnoUser
+        UPDATE sys_user
         SET
         user_name = #{userName},
         email = #{email},
