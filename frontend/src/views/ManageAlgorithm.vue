@@ -2,7 +2,7 @@
   <div class="main-page">
     <MainHeader></MainHeader>
     <el-main class="fullscreen-section">
-      <h1 class="page-name">Algorithm Management</h1>
+      <h1 class="page-name">{{ $t('navigateBar.ManageAlgorithm') }}</h1>
       <el-divider />
       
       <!-- ================= 列表表格 ================= -->
@@ -15,27 +15,27 @@
       >
         <el-table-column type="selection" width="55"></el-table-column>
         <!-- 对应 algorithm_name -->
-        <el-table-column prop="algorithmName" label="Algorithm Name" sortable min-width="140"></el-table-column>
+        <el-table-column prop="algorithmName" :label="$t('database.algorithm.algorithm_name')" sortable min-width="140"></el-table-column>
         <!-- 对应 algorithm_type -->
-        <el-table-column prop="algorithmType" label="Type" sortable width="130">
+        <el-table-column prop="algorithmType" :label="$t('database.algorithm.algorithm_type')" sortable width="130">
           <template #default="{ row }">
             <el-tag>{{ row.algorithmType }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="userName" label="User" sortable min-width="140"></el-table-column>
-        <el-table-column prop="companyName" label="Company" sortable min-width="160"></el-table-column>
-        <el-table-column prop="createdTime" label="Created Time" sortable min-width="160">
+        <el-table-column prop="userName" :label="$t('database.algorithm.user_name')" sortable min-width="140"></el-table-column>
+        <el-table-column prop="companyName" :label="$t('database.algorithm.company_name')" sortable min-width="160"></el-table-column>
+        <el-table-column prop="createdTime" :label="$t('database.algorithm.created_time')" sortable min-width="160">
           <template #default="{ row }">
             {{ formatDate(row.createdTime) }}
           </template>
         </el-table-column>
-        <el-table-column prop="remark" label="Remark" sortable min-width="120" show-overflow-tooltip></el-table-column>
+        <el-table-column prop="remark" :label="$t('database.algorithm.remark')" sortable min-width="120" show-overflow-tooltip></el-table-column>
         
-        <el-table-column fixed="right" label="Operations" width="180px" v-if="!isMobile">
+        <el-table-column fixed="right" :label="$t('Operations')" width="180px" v-if="!isMobile">
           <template #default="{ row }">
-            <el-button link type="info" size="small" @click="showDetailsDialog(row)">Detail</el-button>
-            <el-button link type="primary" size="small" @click="showEditDialog(row)">Edit</el-button>
-            <el-button link type="danger" size="small" @click="showDeleteDialog(row)">Delete</el-button>
+            <el-button link type="info" size="small" @click="showDetailsDialog(row)">{{ $t('Detail') }}</el-button>
+            <el-button link type="primary" size="small" @click="showEditDialog(row)">{{ $t('Edit') }}</el-button>
+            <el-button link type="danger" size="small" @click="showDeleteDialog(row)">{{ $t('Delete') }}</el-button>el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -58,14 +58,14 @@
     <!-- 底部按钮 -->
     <div class="footer">
       <div class="footer-button-row">
-        <el-button type="success" @click="fetchListData">Refresh</el-button>
-        <el-button type="primary" @click="addDialogVisible = true">Add Algorithm</el-button>
-        <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">Batch Delete</el-button>
+        <el-button type="success" @click="fetchListData">{{ $t('Refresh') }}</el-button>
+        <el-button type="primary" @click="addDialogVisible = true">{{ $t('AlgorithmManage.AddAlgorithm') }}</el-button>
+        <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">{{ $t('BatchDelete') }}</el-button>
       </div>
     </div>
 
     <!-- ================= 添加算法对话框 (集成上传) ================= -->
-    <el-dialog v-model="addDialogVisible" title="Add Algorithm" width="850px" align-center>
+    <el-dialog v-model="addDialogVisible" :title="$t('AlgorithmManage.AddAlgorithm')" width="850px" align-center>
       <div class="card-alart">
         Note: The uploaded zip file will be decompressed to 'algorithm/{type}/{name}' folder on backend.
       </div>
@@ -73,33 +73,33 @@
         <div style="display: flex; gap: 20px;">
           <!-- 左侧：基础信息 -->
           <div style="flex: 1;">
-            <el-form-item label="Algorithm Name">
+            <el-form-item :label="$t('database.algorithm.algorithm_name')">
               <el-input v-model="algorithmAdding.algorithmName" placeholder="Required (Folder Name)"></el-input>
             </el-form-item>
-            <el-form-item label="Algorithm Type">
+            <el-form-item :label="$t('database.algorithm.algorithm_type')">
               <el-select v-model="algorithmAdding.algorithmType" style="width: 100%">
                 <el-option label="Single-omic Annotation" value="single" />
                 <el-option label="Multi-omics Annotation" value="multi" />
                 <el-option label="Denoising" value="deno" />
               </el-select>
             </el-form-item>
-            <el-form-item label="Pretrain Supported">
+            <el-form-item :label="$t('database.algorithm.pretrain_model')">
               <el-switch v-model="algorithmAdding.pretrainModel" />
             </el-form-item>
             <!-- 对应 predict_file_path -->
-            <el-form-item label="Predict Script">
+            <el-form-item :label="$t('database.algorithm.predict_file_path')">
               <el-input v-model="algorithmAdding.predictFilePath" placeholder="e.g. predict.py"></el-input>
             </el-form-item>
             <!-- 对应 train_file_path -->
-            <el-form-item label="Train Script">
+            <el-form-item :label="$t('database.algorithm.train_file_path')">
               <el-input v-model="algorithmAdding.trainFilePath" placeholder="e.g. train.py"></el-input>
             </el-form-item>
             <!-- 对应 figure_path -->
-            <el-form-item label="Figure Image">
+            <el-form-item :label="$t('database.algorithm.figure_path')">
               <el-input v-model="algorithmAdding.figurePath" placeholder="e.g. structure.png"></el-input>
             </el-form-item>
             
-            <el-form-item label="User Name">
+            <el-form-item :label="$t('database.algorithm.user_name')">
               <el-autocomplete
                 v-model="algorithmAdding.userName"
                 :fetch-suggestions="querySearchUsers"
@@ -108,10 +108,10 @@
                 clearable
               ></el-autocomplete>
             </el-form-item>
-            <el-form-item label="Company">
+            <el-form-item :label="$t('database.algorithm.company_name')">
               <el-input v-model="algorithmAdding.companyName" disabled></el-input>
             </el-form-item>
-            <el-form-item label="Remark">
+            <el-form-item :label="$t('database.algorithm.remark')">
               <el-input v-model="algorithmAdding.remark" type="textarea"></el-input>
             </el-form-item>
           </div>
@@ -138,7 +138,7 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-weight: bold;">Default Parameters</span>
+              <span style="font-weight: bold;">{{ $t('database.algorithm.default_parameters') }}</span>
               <el-button type="primary" icon="plus" size="small" @click="addParameter">Add</el-button>
             </div>
             <div style="max-height: 350px; overflow-y: auto; margin-top: 10px;">
