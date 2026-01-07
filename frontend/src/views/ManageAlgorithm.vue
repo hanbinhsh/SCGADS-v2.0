@@ -14,9 +14,7 @@
         v-loading="loading"
       >
         <el-table-column type="selection" width="55"></el-table-column>
-        <!-- 对应 algorithm_name -->
         <el-table-column prop="algorithmName" :label="$t('database.algorithm.algorithm_name')" sortable min-width="140"></el-table-column>
-        <!-- 对应 algorithm_type -->
         <el-table-column prop="algorithmType" :label="$t('database.algorithm.algorithm_type')" sortable width="130">
           <template #default="{ row }">
             <el-tag>{{ row.algorithmType }}</el-tag>
@@ -36,6 +34,11 @@
             <el-button link type="info" size="small" @click="showDetailsDialog(row)">{{ $t('Detail') }}</el-button>
             <el-button link type="primary" size="small" @click="showEditDialog(row)">{{ $t('Edit') }}</el-button>
             <el-button link type="danger" size="small" @click="showDeleteDialog(row)">{{ $t('Delete') }}</el-button>
+          </template>
+        </el-table-column>
+        <el-table-column fixed="right" :label="$t('Operations')" width="100px" v-if="isMobile">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="showOptDialog(row)">{{ $t('Detail') }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -64,7 +67,38 @@
       </div>
     </div>
 
-    <!-- ================= 添加算法对话框 (集成上传) ================= -->
+    <!-- 1. 移动端操作对话框 -->
+    <el-dialog v-model="optDialogVisible" title="Model Details" width="90%" align-center :label="$t('Operations')">
+      <div class="operation-buttons">
+        <el-button link type="info" size="small" @click="showDetailsDialog(currentRow)">{{ $t('Detail') }}</el-button>
+        <el-button link type="primary" size="small" @click="showEditDialog(currentRow)">{{ $t('Edit') }}</el-button>
+        <el-button link type="danger" size="small" @click="showDeleteDialog(currentRow)">{{ $t('Delete') }}</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 2. 删除确认对话框 -->
+    <el-dialog v-model="deleteDialogVisible" title="Warning" width="500" align-center>
+      <span>Algorithm <strong style="color: #e74c3c;">{{ selectedData.algorithmName }}</strong> will be deleted</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="deleteDialogVisible = false">Cancel</el-button>
+          <el-button type="danger" @click="deleteData(selectedData.algorithmId)">Confirm</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 3. 批量删除确认对话框 -->
+    <el-dialog v-model="batchDeleteDialogVisible" title="Batch Delete Confirmation" width="500" align-center>
+      <span>Are you sure you want to delete the selected algorithms?</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="batchDeleteDialogVisible = false">Cancel</el-button>
+          <el-button type="danger" @click="confirmBatchDelete">Confirm</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 4. 添加算法对话框 (集成上传) -->
     <el-dialog v-model="addDialogVisible" :title="$t('AlgorithmManage.AddAlgorithm')" width="850px" align-center>
       <div class="card-alart">
         Note: The uploaded zip file will be decompressed to 'algorithm/{type}/{name}' folder on backend.
@@ -86,15 +120,12 @@
             <el-form-item :label="$t('database.algorithm.pretrain_model')">
               <el-switch v-model="algorithmAdding.pretrainModel" />
             </el-form-item>
-            <!-- 对应 predict_file_path -->
             <el-form-item :label="$t('database.algorithm.predict_file_path')">
               <el-input v-model="algorithmAdding.predictFilePath" placeholder="e.g. predict.py"></el-input>
             </el-form-item>
-            <!-- 对应 train_file_path -->
             <el-form-item :label="$t('database.algorithm.train_file_path')">
               <el-input v-model="algorithmAdding.trainFilePath" placeholder="e.g. train.py"></el-input>
             </el-form-item>
-            <!-- 对应 figure_path -->
             <el-form-item :label="$t('database.algorithm.figure_path')">
               <el-input v-model="algorithmAdding.figurePath" placeholder="e.g. structure.png"></el-input>
             </el-form-item>
@@ -118,8 +149,6 @@
 
           <!-- 右侧：上传 + 参数 -->
           <div style="flex: 1; border-left: 1px solid #ddd; padding-left: 20px;">
-            
-            <!-- 上传组件 -->
             <div style="margin-bottom: 20px; border-bottom: 1px dashed #ddd; padding-bottom: 20px;">
               <div style="font-weight: bold; margin-bottom: 10px;">Upload Algorithm Package (.zip)</div>
               <el-upload
@@ -163,34 +192,34 @@
       </template>
     </el-dialog>
 
-    <!-- ================= 编辑对话框 ================= -->
+    <!-- 5. 编辑对话框 -->
     <el-dialog v-model="editDialogVisible" title="Edit Algorithm" width="850px" align-center>
       <el-form :model="selectedData" label-width="150px" label-position="left">
         <div style="display: flex; gap: 20px;">
           <div style="flex: 1;">
-            <el-form-item label="Algorithm Name">
+            <el-form-item :label="$t('database.algorithm.algorithm_name')">
               <el-input v-model="selectedData.algorithmName"></el-input>
             </el-form-item>
-            <el-form-item label="Algorithm Type">
+            <el-form-item :label="$t('database.algorithm.algorithm_type')">
               <el-select v-model="selectedData.algorithmType">
                 <el-option label="Single-omic Annotation" value="single" />
                 <el-option label="Multi-omics Annotation" value="multi" />
                 <el-option label="Denoising" value="deno" />
               </el-select>
             </el-form-item>
-            <el-form-item label="Pretrain Supported">
+            <el-form-item :label="$t('database.algorithm.pretrain_model')">
               <el-switch v-model="selectedData.pretrainModel" />
             </el-form-item>
-            <el-form-item label="Predict Script">
+            <el-form-item :label="$t('database.algorithm.predict_file_path')">
               <el-input v-model="selectedData.predictFilePath"></el-input>
             </el-form-item>
-            <el-form-item label="Train Script">
+            <el-form-item :label="$t('database.algorithm.train_file_path')">
               <el-input v-model="selectedData.trainFilePath"></el-input>
             </el-form-item>
-            <el-form-item label="Figure Image">
+            <el-form-item :label="$t('database.algorithm.figure_path')">
               <el-input v-model="selectedData.figurePath"></el-input>
             </el-form-item>
-            <el-form-item label="User Name">
+            <el-form-item :label="$t('database.algorithm.user_name')">
               <el-autocomplete
                 v-model="selectedData.userName"
                 :fetch-suggestions="querySearchUsers"
@@ -199,17 +228,17 @@
                 clearable
               ></el-autocomplete>
             </el-form-item>
-            <el-form-item label="Company">
+            <el-form-item :label="$t('database.algorithm.company_name')">
               <el-input v-model="selectedData.companyName" disabled></el-input>
             </el-form-item>
-            <el-form-item label="Remark">
+            <el-form-item :label="$t('database.algorithm.remark')">
               <el-input v-model="selectedData.remark"></el-input>
             </el-form-item>
           </div>
           <!-- 编辑参数 -->
           <div style="flex: 1; border-left: 1px solid #ddd; padding-left: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-weight: bold;">Parameters</span>
+              <span style="font-weight: bold;">{{ $t('database.algorithm.default_parameters') }}</span>
               <el-button type="primary" icon="plus" size="small" @click="addEditingParameter">Add</el-button>
             </div>
             <div style="max-height: 550px; overflow-y: auto; margin-top: 10px;">
@@ -233,31 +262,77 @@
       </template>
     </el-dialog>
 
-    <!-- 详情、参数、图片、删除确认等对话框 (通用) -->
-    <!-- ... 省略重复的 Dialog 结构，主要字段改为 algorithm ... -->
-    <el-dialog v-model="deleteDialogVisible" title="Warning" width="500" align-center>
-      <span>Algorithm <strong style="color: #e74c3c;">{{ selectedData.algorithmName }}</strong> will be deleted</span>
+    <!-- 6. 参数详情对话框 -->
+    <el-dialog v-model="parametersDialogVisible" :title="$t('modelPage.DefaultParameters')" width="500" align-center>
+      <el-form label-width="150px" label-position="left" disabled>
+        <el-form-item v-for="(param, index) in parameters" :key="index" :label="param.name">
+          <el-input v-model="parameters[index].value" :placeholder="param.value.toString()" />
+        </el-form-item>
+      </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">Cancel</el-button>
-          <el-button type="danger" @click="deleteData(selectedData.algorithmId)">Confirm</el-button>
+          <el-button type="primary" @click="parametersDialogVisible = false;">{{ $t('Confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="detailsDialogVisible" title="Algorithm Details" width="600px" align-center>
+    <!-- 7. 模型图对话框 -->
+    <el-dialog v-model="figureDialogVisible" :title="$t('ModelManage.Figure')" align-center>
+      <el-row justify="center" class="image-container" id="image-row" style="margin-top: 0;">
+        <img :src="figure" alt="Model" class="example-image" />
+      </el-row>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="figureDialogVisible = false;">{{ $t('Confirm') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 8. 详情对话框 -->
+    <el-dialog v-model="detailsDialogVisible" :title="$t('managePage.ModelDetails')" width="600px" align-center>
       <el-descriptions :column="1" border>
-        <el-descriptions-item label="Name">{{ selectedData.algorithmName }}</el-descriptions-item>
-        <el-descriptions-item label="Type">{{ selectedData.algorithmType }}</el-descriptions-item>
-        <el-descriptions-item label="Pretrain">{{ selectedData.pretrainModel ? 'Yes' : 'No' }}</el-descriptions-item>
-        <el-descriptions-item label="Train Path">{{ selectedData.trainFilePath }}</el-descriptions-item>
-        <el-descriptions-item label="Predict Path">{{ selectedData.predictFilePath }}</el-descriptions-item>
-        <el-descriptions-item label="Created">{{ formatDate(selectedData.createdTime) }}</el-descriptions-item>
-        <el-descriptions-item label="User">{{ selectedData.userName }}</el-descriptions-item>
-        <el-descriptions-item label="Remark">{{ selectedData.remark }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.algorithm_name')">
+          <span style="font-weight: bold; color: #409eff;">{{ selectedData.algorithmName }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.algorithm_type')">
+          <el-tag :type="selectedData.algorithmType === 'single' ? 'success' : selectedData.algorithmType === 'multi' ? 'warning' : 'info'">
+            {{ selectedData.algorithmType === 'single' ? 'Single-omic Annotation' : 
+              selectedData.algorithmType === 'multi' ? 'Multi-omics Annotation' : 'Denoising' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.pretrain_model')">
+          <el-tag :type="selectedData.pretrainModel ? 'success' : 'warning'">
+            {{ selectedData.pretrainModel ? 'Yes' : 'No' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.predict_file_path')">
+          <div class="path-item">{{ selectedData.predictFilePath || 'Not specified' }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.train_file_path')">
+          <div class="path-item">{{ selectedData.trainFilePath || 'Not specified' }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.figure_path')">
+          <div class="path-item">{{ selectedData.figurePath || 'Not specified' }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.created_time')">
+          {{ formatDate(selectedData.createdTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.user_name')" v-if="selectedData.userName">
+          {{ selectedData.userName }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.company_name')" v-if="selectedData.companyName">
+          {{ selectedData.companyName }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.remark')" v-if="selectedData.remark">
+          {{ selectedData.remark }}
+        </el-descriptions-item>
       </el-descriptions>
       <template #footer>
-        <el-button @click="detailsDialogVisible = false">Close</el-button>
+        <div class="dialog-footer">
+            <el-button type="primary" @click="showFigureDialog(selectedData)">{{ $t('ModelManage.Figure') }}</el-button>
+            <el-button type="success" @click="showParametersDialog(selectedData)">{{ $t('ModelManage.Parameters') }}</el-button>
+          <el-button @click="detailsDialogVisible = false">{{ $t('Close') }}</el-button>
+        </div>
       </template>
     </el-dialog>
 
@@ -290,16 +365,23 @@ export default {
       deleteDialogVisible: false,
       detailsDialogVisible: false,
       batchDeleteDialogVisible: false,
+      parametersDialogVisible: false,
+      figureDialogVisible: false,
       
       // 数据选择
       selectedDatas: [],
       selectedData: {},
+      currentRow: {},
+      optDialogVisible: false,
       
       // 参数编辑
       parameters: [],
       
       // 用户列表
       allUsers: [],
+      
+      // 图片
+      figure: "",
 
       // 添加表单模型 (对应 Algorithm 实体)
       algorithmAdding: {
@@ -331,9 +413,8 @@ export default {
     async fetchListData() {
       this.loading = true;
       try {
-        // 假设后端接口为 /api/algorithm/list
         const res = await axios.get('/api/algorithm/findAll'); 
-        this.listData = res.data.data || res.data; // 适配不同返回结构
+        this.listData = res.data.data || res.data; 
         this.updatePaginatedDataList();
       } catch (e) {
         console.error(e);
@@ -343,15 +424,12 @@ export default {
     },
 
     // ----------------- 添加算法 (核心逻辑) -----------------
-    // 1. 文件监听
     handleFileChange(file) { this.algorithmAdding.file = file.raw; },
     handleFileRemove() { this.algorithmAdding.file = null; },
     
-    // 2. 参数操作
     addParameter() { this.algorithmAdding.parameters.push({ name: "", value: "" }); },
     removeParameter(index) { this.algorithmAdding.parameters.splice(index, 1); },
 
-    // 3. 重置
     algorithmAddingReset() {
       this.algorithmAdding = {
         algorithmName: "",
@@ -369,17 +447,14 @@ export default {
       if (this.$refs.uploadRef) this.$refs.uploadRef.clearFiles();
     },
 
-    // 4. 单独上传文件
     async uploadAlgorithmPackage() {
       if (!this.algorithmAdding.file) return;
       const formData = new FormData();
       formData.append('file', this.algorithmAdding.file);
-      formData.append('modelName', this.algorithmAdding.algorithmName); // 复用之前的后端逻辑，参数名可能叫 modelName
-      formData.append('modelType', this.algorithmAdding.algorithmType); // 复用之前的后端逻辑，参数名可能叫 modelType
+      formData.append('modelName', this.algorithmAdding.algorithmName);
+      formData.append('modelType', this.algorithmAdding.algorithmType);
       
       try {
-        // 注意：这里可能需要后端新增 /api/algorithm/uploadPackage 接口
-        // 或者复用之前的 /api/models/uploadPackage
         await axios.post('/api/algorithm/uploadPackage', formData);
       } catch (e) {
         console.error(e);
@@ -387,14 +462,12 @@ export default {
       }
     },
 
-    // 5. 保存
     async saveAlgorithm() {
       if (!this.algorithmAdding.algorithmName) {
         ElMessage.error("Algorithm Name is required");
         return;
       }
 
-      // 转换参数数组为字符串
       const paramStr = this.algorithmAdding.parameters.map(p => `${p.name}:${p.value}`).join(',');
       
       const formData = new FormData();
@@ -407,12 +480,10 @@ export default {
       formData.append('remark', this.algorithmAdding.remark);
       formData.append('userName', this.algorithmAdding.userName);
       formData.append('companyName', this.algorithmAdding.companyName);
-      formData.append('pretrainModel', this.algorithmAdding.pretrainModel  ? 1 : 0);
+      formData.append('pretrainModel', this.algorithmAdding.pretrainModel);
 
-      // 第一步：保存元数据
       const res = await axios.post('/api/algorithm/add', formData);
       if (res.data.code === 1 || res.data.code === 200) {
-        // 第二步：上传文件
         await this.uploadAlgorithmPackage();
         
         ElMessage.success('Algorithm added successfully');
@@ -427,7 +498,7 @@ export default {
     // ----------------- 编辑算法 -----------------
     showEditDialog(row) {
       this.selectedData = JSON.parse(JSON.stringify(row));
-      this.paramTrans(this.selectedData); // 解析参数字符串到数组
+      this.paramTrans(this.selectedData);
       this.editDialogVisible = true;
     },
     addEditingParameter() { this.parameters.push({ name: "", value: "" }); },
@@ -481,18 +552,55 @@ export default {
     },
 
     // ----------------- 通用辅助 -----------------
+    showOptDialog(row) { this.currentRow = row; this.optDialogVisible = true; },
     handleSelectionChange(val) { this.selectedDatas = val; },
-    handleSortChange({prop, order}) { /* 排序逻辑同上 */ },
+    handleSortChange({prop, order}) { 
+        this.sortProp = prop;
+        this.sortOrder = order;
+        this.applySorting();
+    },
     handleSizeChange(val) { this.pageSize = val; this.updatePaginatedDataList(); },
     handleCurrentChange(val) { this.currentPage = val; this.updatePaginatedDataList(); },
+    
+    applySorting() {
+      if (this.sortProp && this.sortOrder) {
+        this.listData.sort((a, b) => {
+          const valueA = a[this.sortProp];
+          const valueB = b[this.sortProp];
+          return this.sortOrder === 'ascending' ? (valueA > valueB ? 1 : -1) : (valueA < valueB ? 1 : -1);
+        });
+      }
+      this.updatePaginatedDataList();
+    },
     updatePaginatedDataList() {
       const start = (this.currentPage - 1) * this.pageSize;
       const end = start + this.pageSize;
       this.paginatedListData = this.listData.slice(start, end);
     },
     showDetailsDialog(row) { this.selectedData = row; this.detailsDialogVisible = true; },
-    
-    // 参数字符串解析 "k:v,k:v" -> [{name,value}]
+    showParametersDialog(data) { this.paramTrans(data); this.parametersDialogVisible = true; },
+    //showFigureDialog(data){ this.figureDialogVisible = true; this.figure = `data:image/png;base64,${data.figureByte}`; }, // Assuming figureByte exists or logic adapted
+    async showFigureDialog(data) {
+      this.figureDialogVisible = true;
+      this.figure = ""; // 先清空，避免显示旧图
+      
+      try {
+        // 调用后端接口获取 Base64 图片
+        const res = await axios.get(`/api/algorithm/getFigure?algorithmId=${data.algorithmId}`);
+        
+        if (res.data.code === 200 && res.data.data) {
+          // 拼接 Base64 前缀
+          this.figure = `data:image/png;base64,${res.data.data}`;
+        } else {
+          ElMessage.warning(res.data.msg || "暂无模型图或加载失败");
+          // 可以设置一张默认的“暂无图片”占位图
+          // this.figure = "data:image/png;base64,..." 
+        }
+      } catch (error) {
+        console.error("加载图片出错:", error);
+        ElMessage.error("加载图片失败");
+      }
+    },
     paramTrans(data) {
       if (!data.defaultParameters) {
         this.parameters = [];
@@ -504,7 +612,6 @@ export default {
       });
     },
     
-    // 用户查询 (同 ModelsPage)
     async fetchUsers() {
       const res = await axios.get('/api/findUsers');
       if(res.data.code === 200) this.allUsers = res.data.data;
@@ -517,7 +624,6 @@ export default {
     async handleUserSelect(item) {
       this.algorithmAdding.userName = item.value;
       this.selectedData.userName = item.value;
-      // 获取公司逻辑...
       const res = await axios.get(`/api/findCompanyByUserID?userId=${item.userId}`);
       if(res.data.code === 200) {
         this.algorithmAdding.companyName = res.data.data.companyName;
@@ -527,7 +633,7 @@ export default {
     
     formatDate(str) {
       if(!str) return '';
-      return new Date(str).toLocaleString();
+      return new Date(str).toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
   },
   mounted() {
@@ -546,5 +652,15 @@ export default {
   border-radius: 4px;
   margin-bottom: 20px;
   font-size: 13px;
+}
+.path-item {
+  word-break: break-all;
+  font-family: monospace;
+  background-color: #f5f5f5;
+  padding: 5px;
+  border-radius: 4px;
+}
+.dark-mode .path-item {
+  background-color: #333333;
 }
 </style>

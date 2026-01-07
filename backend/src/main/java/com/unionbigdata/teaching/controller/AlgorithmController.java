@@ -73,4 +73,19 @@ public class AlgorithmController {
         int rows = algorithmService.deleteAlgorithmById(algorithmId);
         return rows > 0 ? Result.success() : Result.error("删除失败");
     }
+
+    @GetMapping("/getFigure")
+    public Result<String> getFigure(@RequestParam("algorithmId") Long algorithmId) {
+        try {
+            String base64Img = algorithmService.getAlgorithmFigure(algorithmId);
+            if (base64Img != null) {
+                return Result.success(base64Img);
+            } else {
+                return Result.error("图片未找到或无法读取");
+            }
+        } catch (Exception e) {
+            return Result.error("读取图片失败: " + e.getMessage());
+        }
+    }
+
 }

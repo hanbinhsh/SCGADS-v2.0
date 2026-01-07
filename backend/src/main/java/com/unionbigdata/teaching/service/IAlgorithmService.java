@@ -14,4 +14,7 @@ public interface IAlgorithmService {
     int deleteAlgorithmById(Long algorithmId);
 
     void uploadAndUnzipPackage(MultipartFile file, String algorithmName, String algorithmType) throws Exception;
+
+    String getAlgorithmFigure(Long algorithmId);
+
 }

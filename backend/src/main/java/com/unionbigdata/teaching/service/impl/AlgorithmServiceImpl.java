@@ -18,7 +18,7 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-
+import java.util.Base64;
 @Service
 public class AlgorithmServiceImpl implements IAlgorithmService {
 
@@ -238,6 +238,53 @@ public class AlgorithmServiceImpl implements IAlgorithmService {
         }
         // 删除空文件夹或文件
         return dir.delete();
+    }
+
+    @Override
+    public String getAlgorithmFigure(Long algorithmId) {
+        // 1. 查询算法信息
+        Algorithm algorithm = algorithmMapper.selectAlgorithmList(new Algorithm() {{
+            setAlgorithmId(algorithmId);
+        }}).stream().findFirst().orElse(null);
+
+        if (algorithm == null || algorithm.getFigurePath() == null) {
+            return null;
+        }
+
+        // 2. 拼接文件路径
+        // 逻辑：backend/algorithm/{type}/{name}/figs/{figureName}
+        String projectRoot = getBackendRootPath(); // 复用之前的获取根目录方法
+        String subPath;
+        String typeLower = algorithm.getAlgorithmType().trim().toLowerCase();
+
+        if (typeLower.contains("single") || typeLower.contains("multi")) {
+            subPath = "algorithm" + File.separator + "annotation";
+        } else if (typeLower.contains("deno")) {
+            subPath = "algorithm" + File.separator + "denoising";
+        } else {
+            subPath = "algorithm" + File.separator + "others";
+        }
+
+        String algoName = algorithm.getAlgorithmName().trim();
+        String figName = algorithm.getFigurePath().trim();
+
+        // 【关键】路径拼接，包含 figs 目录
+        String fullPath = Paths.get(projectRoot, subPath, algoName, "figs", figName).toString();
+        File file = new File(fullPath);
+
+        // 3. 读取文件并转 Base64
+        if (file.exists() && file.isFile()) {
+            try {
+                byte[] fileContent = java.nio.file.Files.readAllBytes(file.toPath());
+                return java.util.Base64.getEncoder().encodeToString(fileContent);
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        } else {
+            System.err.println("图片文件不存在: " + fullPath);
+            return null;
+        }
     }
 
 }
