@@ -17,4 +17,5 @@ public interface IAlgorithmService {
 
     String getAlgorithmFigure(Long algorithmId);
 
+    Algorithm selectAlgorithmById(Long algorithmId);
 }

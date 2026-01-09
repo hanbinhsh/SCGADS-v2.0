@@ -15,6 +15,7 @@ public class Task {
   private long algorithmId;
   private boolean rePretrain;
   private long modelId;
+  private Long pretrainModelId;
 
 
   public long getTaskId() {
@@ -110,6 +111,9 @@ public class Task {
   public boolean getRePretrain() {
     return rePretrain;
   }
+  public boolean isRePretrain() {
+    return rePretrain;
+  }
 
   public void setRePretrain(boolean rePretrain) {
     this.rePretrain = rePretrain;
@@ -120,8 +124,10 @@ public class Task {
     return modelId;
   }
 
-  public void setModelId(long modelId) {
-    this.modelId = modelId;
-  }
+  public void setModelId(long modelId) {this.modelId = modelId;}
 
+
+  public Long getPretrainModelId() {return pretrainModelId;}
+
+  public void setPretrainModelId(long pretrainModelId) {this.pretrainModelId = pretrainModelId;}
 }

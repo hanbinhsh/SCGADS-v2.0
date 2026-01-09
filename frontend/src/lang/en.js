@@ -179,6 +179,7 @@ const en = {
     Clicktoupload: "Click to upload.",
     Resultswillbeshownhere: "Results will be shown here.",
     RePretrain: "Re-Pretrain",
+    PretrainModel: "Pretrain Model",
   },
   status: {
     Pending: "Pending",
