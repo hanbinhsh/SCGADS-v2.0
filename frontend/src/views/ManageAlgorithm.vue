@@ -499,6 +499,10 @@ export default {
     showEditDialog(row) {
       this.selectedData = JSON.parse(JSON.stringify(row));
       this.paramTrans(this.selectedData);
+
+      // 【核心修改】将数字 (1/0) 转换为 布尔值 (true/false)，以便 Switch 正确显示
+      this.selectedData.pretrainModel = (this.selectedData.pretrainModel === 1 || this.selectedData.pretrainModel === true);
+
       this.editDialogVisible = true;
     },
     addEditingParameter() { this.parameters.push({ name: "", value: "" }); },
