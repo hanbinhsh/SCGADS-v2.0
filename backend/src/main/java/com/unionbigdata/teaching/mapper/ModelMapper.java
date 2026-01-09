@@ -13,4 +13,5 @@ public interface ModelMapper {
     Model getModelById(Long modelId);
     List<Model> findModelsByUserID(long userID);
     String getBaseModelName(Long baseModel);
+    void addChildModel(Model model);
 }

@@ -61,6 +61,11 @@ public class ModelServiceImpl implements IModelService {
     }
 
     @Override
+    public void addChildModel(Model model) {
+        modelMapper.addChildModel(model);
+    }
+
+    @Override
     public void uploadAndUnzipPackage(MultipartFile file, String modelName, String modelType) throws Exception {
         if (file == null || file.isEmpty()) {
             throw new Exception("上传文件不能为空");

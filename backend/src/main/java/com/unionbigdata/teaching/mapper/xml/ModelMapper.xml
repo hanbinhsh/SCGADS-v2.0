@@ -4,8 +4,12 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.unionbigdata.teaching.mapper.ModelMapper">
     <insert id="addModel">
-        insert into models(algorithm_id, model_name, model_path, extract_labels, pretrain_model_path, base_model, creator_id)
+        insert into model(algorithm_id, model_name, model_path, extract_labels, pretrain_model_path, base_model, creator_id)
         VALUES (#{algorithmId}, #{modelName}, #{modelPath}, #{extractLabels}, #{pretrainModelPath}, #{baseModel}, #{creatorId})
+    </insert>
+    <insert id="addChildModel">
+        insert into model(algorithm_id, model_name, model_path, parameter, extract_labels, pretrain_model_path, base_model, extract_labels, creator_id)
+        VALUES (#{algorithmId}, #{modelName}, #{modelPath}, #{parameter}, #{extractLabels}, #{pretrainModelPath}, #{baseModel}, #{extractLabels}, #{creatorId})
     </insert>
     <update id="updateModel">
         update model

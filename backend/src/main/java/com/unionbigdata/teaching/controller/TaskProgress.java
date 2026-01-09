@@ -5,10 +5,7 @@ import com.unionbigdata.teaching.entity.Algorithm;
 import com.unionbigdata.teaching.entity.Model;
 import com.unionbigdata.teaching.entity.Task;
 import com.unionbigdata.teaching.entity.TaskFiles;
-import com.unionbigdata.teaching.service.IAlgorithmService;
-import com.unionbigdata.teaching.service.IFileService;
-import com.unionbigdata.teaching.service.IModelService;
-import com.unionbigdata.teaching.service.ITaskService;
+import com.unionbigdata.teaching.service.*;
 import com.unionbigdata.teaching.utils.SpringUtils;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,7 +41,7 @@ public class TaskProgress {
         // 获取任务
         ITaskService taskServer = SpringUtils.getBean(ITaskService.class);
         Task task = taskServer.findTaskByTaskName(taskName);
-        // 获取任务所选模型
+        // 获取任务所选训练模型
         IModelService ModelServer = SpringUtils.getBean(IModelService.class);
         Model model = ModelServer.getModelById(task.getModelId());
         // 获取所选预训练模型
@@ -52,6 +49,9 @@ public class TaskProgress {
         // 获取任务算法
         IAlgorithmService AlgorithmServer = SpringUtils.getBean(IAlgorithmService.class);
         Algorithm algorithm = AlgorithmServer.selectAlgorithmById(task.getAlgorithmId());
+        // 获取用户ID
+        IUserService UserServer = SpringUtils.getBean(IUserService.class);
+        Long userId = UserServer.findUserByUserName(userName).getUserId();
 
 
         String AlgorithmName = algorithm.getAlgorithmName();
@@ -95,23 +95,21 @@ public class TaskProgress {
             if(algorithm.getPretrainModel() == 1){ // 是预训练算法
                 // 从选择的预训练模型找到预训练模型路径
                 pretrainPath =  PretrainModel.getPretrainModelPath();
-                System.out.println(PretrainModel.getPretrainModelPath());
-            } else {
-
             }
             // 读取选择的训练模型
-
+            checkpointPath = model.getModelPath();
             // 设置算法路径
             scriptPath = pythonScriptPath + algorithm.getPredictFilePath();
             // 设置标签映射，设置为训练模型的Extract Label
             labelPath = model.getExtractLabels();
         } else if(task.getType().split(":")[0].equals("training")) { // 训练
             // 仅使用算法文件
-
             // 重新预训练
-
+            ///  无需格外处理
             // 不重新预训练，读取用户选择的预训练模型
-
+            if(algorithm.getPretrainModel() == 1 && task.isRePretrain()){
+                pretrainPath =  PretrainModel.getPretrainModelPath();
+            }
             // TODO 仅预训练
             // 设置算法路径
             scriptPath = pythonScriptPath + algorithm.getTrainFilePath();
@@ -128,9 +126,6 @@ public class TaskProgress {
 //            }
 //        }
 
-
-//
-//
 //        // 需要判断是否有父模型来确定调用的模型地址等信息
 //        if(model != null && model.getBaseModel()!=0){ // 有父模型则说明是用户训练的模型，使用保存的完整路径
 //            checkpointPath = model.getModelPath();
@@ -155,24 +150,24 @@ public class TaskProgress {
 //
 //        }
 
-//        List<String> command = buildCommand(scriptPath, atacPath, rnaPath, labelPath,
-//                                            checkpointPath, outputPath, userName, taskName,
-//                                            task.getType(), parameters, usePretrained, pretrainPath,
-//                                            String.valueOf(model.getModelId()));
-//
-//        // 启动进程
-//        System.out.println("任务 " + taskName + " 处理中" + task.getType());
-//        ProcessBuilder processBuilder = new ProcessBuilder(command);
-//        Process process = processBuilder.start();
-//
-//        // TODO 错误信息写入日志
-//        // 输出错误信息（如果有）
-//        BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
-//        String line;
-//        System.out.println("---- 注释任务 Python 错误输出 ----");
-//        while ((line = errorReader.readLine()) != null) {
-//            System.out.println(line);
-//        }
+        List<String> command = buildCommand(scriptPath, atacPath, rnaPath, labelPath,
+                                            checkpointPath, outputPath, userName, taskName, userId,
+                                            task.getType(), parameters, usePretrained, pretrainPath,
+                                            String.valueOf(PretrainModel.getModelId()));
+
+        // 启动进程
+        System.out.println("任务 " + taskName + " 处理中" + task.getType());
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
+        Process process = processBuilder.start();
+
+        // TODO 错误信息写入日志
+        // 输出错误信息（如果有）
+        BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+        String line;
+        System.out.println("---- 注释任务 Python 错误输出 ----");
+        while ((line = errorReader.readLine()) != null) {
+            System.out.println(line);
+        }
 
         // (设置任务为处理中->模型预测->tsne->umap->设置任务为成功)
         //                        ^^^^^^^^^^^^^
@@ -245,7 +240,7 @@ public class TaskProgress {
 
     // 构造命令表
     private List<String> buildCommand(String scriptPath, String atacPath, String rnaPath, String labelPath,
-                                      String checkpointPath, String outputPath, String userName, String taskName,
+                                      String checkpointPath, String outputPath, String userName, String taskName, Long user_id,
                                       String taskType, String parameters, String usePretrained, String pretrainPath, String base_model) {
         List<String> command = new ArrayList<>(Arrays.asList(
             "python", scriptPath,
@@ -257,7 +252,8 @@ public class TaskProgress {
             "--user_name", userName,
             "--task_name", taskName,
             "--task_type", taskType,
-            "--base_model", base_model
+            "--base_model", base_model,             // 如果不预训练，选择的预训练模型ID
+            "--user_id", user_id.toString()
         ));
 
         if ("true".equalsIgnoreCase(usePretrained)&&taskType.split(":")[0].equals("training")) { // 预训练参数
