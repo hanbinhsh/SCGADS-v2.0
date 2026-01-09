@@ -448,70 +448,162 @@ export default {
     resetDialog() {
       this.taskName = "";
     },
-    async UploadFiles() {
+    // 【新增】分片计算文件 MD5，防止大文件导致浏览器卡死
+    computeMD5(file) {
+      return new Promise((resolve, reject) => {
+        const blobSlice = File.prototype.slice || File.prototype.mozSlice || File.prototype.webkitSlice;
+        const chunkSize = 2097152; // 2MB 每片
+        const chunks = Math.ceil(file.size / chunkSize);
+        let currentChunk = 0;
+        const spark = new SparkMD5.ArrayBuffer();
+        const fileReader = new FileReader();
+
+        fileReader.onload = function (e) {
+          spark.append(e.target.result); // Append array buffer
+          currentChunk++;
+
+          if (currentChunk < chunks) {
+            loadNext();
+          } else {
+            resolve(spark.end()); // 完成
+          }
+        };
+
+        fileReader.onerror = function () {
+          reject("MD5 calculation failed");
+        };
+
+        function loadNext() {
+          const start = currentChunk * chunkSize;
+          const end = ((start + chunkSize) >= file.size) ? file.size : start + chunkSize;
+          fileReader.readAsArrayBuffer(blobSlice.call(file, start, end));
+        }
+
+        loadNext();
+      });
+    },
+async UploadFiles() {
+      // 1. 基础校验
       this.loading = true;
-      const userId = JSON.parse(sessionStorage.getItem('userData')).userId;
+      const userData = JSON.parse(sessionStorage.getItem('userData'));
+      if (!userData) {
+          ElMessage.error("User not logged in");
+          this.loading = false;
+          return;
+      }
+
+      // 2. 准备参数
       const paramString = Object.entries(this.parameters)
-        .filter(([key]) => key !== 'model') // 过滤掉 model 属性
+        .filter(([key]) => key !== 'model')
         .map(([name, value]) => {
-          // 处理值：数字直接使用，其他类型转为字符串
           const formattedValue = typeof value === 'number' ? value : value.toString();
           return `${name}:${formattedValue}`;
         })
-        .join(','); // 用逗号拼接
+        .join(',');
+
       const task = {
         taskName: this.taskName,
         details : '',
-        uploaderId : userId,
-        type : this.activeTask + ':' +this.selectedModel.algorithmType,
+        uploaderId : userData.userId,
+        type : this.activeTask + ':' +this.selectedModel.modelType,
         parameters : paramString,
-        algorithmId : this.selectedModel.algorithmId,
+        modelId : this.selectedModel.modelId,
+        algorithmId: this.selectedModel.algorithmId, // 确保有这个ID
         rePretrain: this.pretrain
       }
-      const response = await axios.post('/api/insertTask', task);
-      console.log(response);
 
-      if (response.data.code === 200) {
-        await axios.post('/api/insertFile', { taskName: this.taskName });
+      try {
+          // 3. 写入任务表
+          // 注意：如果后端做了唯一性校验，重复的任务名会在这里报错，catch 住即可
+          const response = await axios.post('/api/insertTask', task);
 
-        const files = [
-          { file: this.scRNASeqFile[0]?.raw, fileType: 'scRNASeqFile' },
-          { file: this.scATACSeqFile[0]?.raw, fileType: 'scATACSeqFile' },
-          { file: this.tagFile[0]?.raw, fileType: 'tagFile' }
-        ];
-        const uploadPromises = files.map( async ({ file, fileType }) => {
-          if (!(file instanceof Blob)) return;
-          // 获取固定的AES密钥和IV
-          const { aesKey, iv } = await this.getFixedEncryptionKeys();
-          // 读取文件并计算MD5
-          const arrayBuffer = await file.arrayBuffer();
-          const spark = new SparkMD5.ArrayBuffer();
-          spark.append(arrayBuffer);
-          const hash = spark.end();
+          if (response.data.code === 200 || response.data.code === 1) {
+            
+            // 4. 初始化文件表
+            await axios.post('/api/insertFile', { taskName: this.taskName });
+    
+            // 5. 整理文件列表
+            const filesToProcess = [
+              { file: this.scRNASeqFile[0]?.raw, fileType: 'scRNASeqFile' },
+              { file: this.scATACSeqFile[0]?.raw, fileType: 'scATACSeqFile' },
+              { file: this.tagFile[0]?.raw, fileType: 'tagFile' }
+            ].filter(item => item.file); // 过滤掉空文件
+            
+            // 6. 并发处理每个文件
+            const uploadPromises = filesToProcess.map(async ({ file, fileType }) => {
+              try {
+                  // --- Step A: 计算 MD5 (使用分片计算，防止卡死) ---
+                  console.log(`[1/4] Calculating MD5 for ${fileType}...`);
+                  const hash = await this.computeMD5(file);
+                  console.log(`[1/4] Hash: ${hash}`);
 
-          // 加密文件
-          const encryptedData = await this.aesEncrypt(arrayBuffer, aesKey, iv);
+                  // --- Step B: 秒传检查 ---
+                  console.log(`[2/4] Checking existence...`);
+                  const formDataCheck = new FormData();
+                  formDataCheck.append('taskName', this.taskName);
+                  formDataCheck.append('fileType', fileType);
+                  formDataCheck.append('hash', hash);
 
-          // 创建FormData并附加加密的文件和相关信息
-          const encryptedFile = new Blob([encryptedData]);
-          const formData = new FormData();
-          // const taskName = this.taskName;
-          formData.append('file', encryptedFile);
-          formData.append('taskName', this.taskName);
-          formData.append('fileType', fileType);
-          formData.append('hash', hash);
-          // 发送请求上传加密文件
-          return axios.post('/api/uploadOneFile', formData);
-        });
+                  // 调用后端 checkAndLinkFile
+                  const checkRes = await axios.post('/api/checkAndLinkFile', formDataCheck);
 
-        await Promise.all(uploadPromises);
+                  // 如果 code 是 200 (或1)，说明文件已存在，后端已完成关联
+                  if (checkRes.data.code === 200 || checkRes.data.code === 1) {
+                      console.log(`⚡ [Fast Upload] ${fileType} linked successfully.`);
+                      return; // 【关键】直接结束，不执行后续加密上传
+                  } 
+                  
+                  // --- Step C: 文件不存在，准备物理上传 ---
+                  console.log(`☁️ [Physical Upload] Starting for ${fileType}...`);
 
-        this.showTaskNameDialog = false; // 成功上传后关闭对话框
-        this.loading = false;
-        ElMessage.success('Task created successfully.');
-        this.tagFile = [];
-        this.scATACSeqFile = [];
-        this.scRNASeqFile = [];
+                  // 获取加密密钥
+                  const { aesKey, iv } = await this.getFixedEncryptionKeys();
+                  
+                  // 读取并加密 (这里如果文件很大，加密也可能耗时，但这是必要的)
+                  const arrayBuffer = await file.arrayBuffer();
+                  const encryptedData = await this.aesEncrypt(arrayBuffer, aesKey, iv);
+                  const encryptedFile = new Blob([encryptedData]);
+                  
+                  // --- Step D: 上传文件 ---
+                  const formDataUpload = new FormData();
+                  formDataUpload.append('file', encryptedFile);
+                  formDataUpload.append('taskName', this.taskName);
+                  formDataUpload.append('fileType', fileType);
+                  formDataUpload.append('hash', hash); 
+                  
+                  await axios.post('/api/uploadOneFile', formDataUpload);
+                  console.log(`✅ [Physical Upload] ${fileType} uploaded.`);
+
+              } catch (err) {
+                  console.error(`Error processing ${fileType}:`, err);
+                  throw new Error(`Failed to upload ${fileType}`); // 抛出异常让 Promise.all 捕获
+              }
+            });
+    
+            // 等待所有文件完成
+            await Promise.all(uploadPromises);
+    
+            // 7. 完成
+            this.showTaskNameDialog = false;
+            ElMessage.success(this.$t('Taskcreatedsuccessfully') || 'Task created successfully.');
+            
+            // 清理
+            this.tagFile = [];
+            this.scATACSeqFile = [];
+            this.scRNASeqFile = [];
+            this.taskName = ""; 
+
+          } else {
+             // 任务创建失败 (例如任务名重复)
+             ElMessage.error(response.data.msg || "Failed to create task");
+          }
+      } catch (e) {
+          console.error(e);
+          const msg = e.response?.data?.msg || e.message || "Unknown error";
+          ElMessage.error("Operation failed: " + msg);
+      } finally {
+          // 【关键】无论成功失败，必须关闭 loading
+          this.loading = false;
       }
     },
     // 获取固定的AES密钥和IV

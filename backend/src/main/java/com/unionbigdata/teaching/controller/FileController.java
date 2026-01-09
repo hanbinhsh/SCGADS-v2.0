@@ -233,28 +233,48 @@ public class FileController {
         return builder.body(FileUtils.readFileToByteArray(dFile));
     }
 
+    /**
+     * 上传单个任务文件（物理上传）
+     * 只有当 checkAndLinkFile 返回“不存在”时，前端才会调用此接口。
+     */
     @PostMapping("/uploadOneFile")
-    @CrossOrigin(origins = "*")  // 跨域
+    @CrossOrigin(origins = "*")
     public Result uploadOneFile(@RequestParam("file") MultipartFile file,
                                 @RequestParam("taskName") String taskName,
                                 @RequestParam("fileType") String fileType,
                                 @RequestParam("hash") String hash) throws IOException {
-        String fileName = file.getOriginalFilename();  // 文件名
-        String contentType = file.getContentType();  // 内容类型
-        String name = file.getName();  // 表单域名
-        System.out.println(name + " " + fileName + " " + contentType);
-        Timestamp timestamp = Timestamp.from(ZonedDateTime.now().toInstant());
-        // 支持重复上传，uuid重新命名
+
+        // --- 双重检查 (可选，为了健壮性) ---
+        // 再次检查 Hash，防止并发上传时重复写入
+        String existingFileName = filesServer.findFileByHash(hash);
+        if (existingFileName != null) {
+            System.out.println("【物理上传】发现文件实际上已存在（并发上传或重试），转为秒传逻辑: " + existingFileName);
+            filesServer.updateFileHashNum(existingFileName, 1);
+            if (Objects.equals(fileType, "scRNASeqFile")) filesServer.updateFiles1(existingFileName, taskName);
+            else if (Objects.equals(fileType, "scATACSeqFile")) filesServer.updateFiles2(existingFileName, taskName);
+            else if (Objects.equals(fileType, "tagFile")) filesServer.updateFiles3(existingFileName, taskName);
+            return Result.success("秒传成功");
+        }
+        // ----------------------------------
+
+        // ============ 新文件保存逻辑 ============
+        String fileName = file.getOriginalFilename();
+        String contentType = file.getContentType();
+        // String name = file.getName();
+        // System.out.println(name + " " + fileName + " " + contentType);
+
+        // 生成唯一文件名
         String randomFileName = UUID.randomUUID().toString();
-        // 路径获取
         int suffixIndex = fileName.lastIndexOf(".");
-        if (suffixIndex > 0) {  // 有后缀名
+        if (suffixIndex > 0) {
             randomFileName = randomFileName + fileName.substring(suffixIndex);
         }
         String realFilePath = getUploadLocation() + randomFileName;
-        // 数据库包装
+
+        // 1. 记录 Hash 和新文件名
         filesServer.insertFileHash(hash, randomFileName);
 
+        // 2. 关联任务文件
         if (Objects.equals(fileType, "scRNASeqFile")) {
             filesServer.updateFiles1(randomFileName, taskName);
         } else if (Objects.equals(fileType, "scATACSeqFile")) {
@@ -262,9 +282,15 @@ public class FileController {
         } else if (Objects.equals(fileType, "tagFile")) {
             filesServer.updateFiles3(randomFileName, taskName);
         }
-        // 文件操作
-        file.transferTo(new File(realFilePath));  // 移动到目标文件
-        return Result.success();
+
+        // 3. 物理写入磁盘
+        File dest = new File(realFilePath);
+        if (!dest.getParentFile().exists()) {
+            dest.getParentFile().mkdirs();
+        }
+        file.transferTo(dest);
+
+        return Result.success("上传成功");
     }
 
     @PostMapping("/getEncryptionKeys")
@@ -523,4 +549,45 @@ public class FileController {
             e.printStackTrace();
         }
     }
+
+    /**
+     * 秒传预检查接口
+     * 前端计算Hash后调用此接口。
+     * 如果文件已存在：后端增加引用计数，关联任务，返回成功（前端跳过上传）。
+     * 如果文件不存在：返回错误或特定状态码（前端继续加密上传）。
+     */
+    @PostMapping("/checkAndLinkFile")
+    @CrossOrigin(origins = "*")
+    public Result checkAndLinkFile(@RequestParam("taskName") String taskName,
+                                   @RequestParam("fileType") String fileType,
+                                   @RequestParam("hash") String hash) {
+
+        // 1. 检查 Hash 是否存在
+        String existingFileName = filesServer.findFileByHash(hash);
+
+        if (existingFileName != null) {
+            // ============ 文件已存在 (执行秒传逻辑) ============
+            System.out.println("【秒传预检】Hash命中: " + hash + " -> " + existingFileName);
+
+            // 2. 增加引用计数 (+1)
+            filesServer.updateFileHashNum(existingFileName, 1);
+
+            // 3. 关联到当前任务
+            if (Objects.equals(fileType, "scRNASeqFile")) {
+                filesServer.updateFiles1(existingFileName, taskName);
+            } else if (Objects.equals(fileType, "scATACSeqFile")) {
+                filesServer.updateFiles2(existingFileName, taskName);
+            } else if (Objects.equals(fileType, "tagFile")) {
+                filesServer.updateFiles3(existingFileName, taskName);
+            }
+
+            // 返回成功 (code=200)，告诉前端文件已存在，无需上传
+            return Result.success("秒传成功");
+        } else {
+            // ============ 文件不存在 ============
+            // 返回失败 (code=404 或其他)，告诉前端需要上传文件
+            return Result.error("文件不存在，请上传");
+        }
+    }
+
 }

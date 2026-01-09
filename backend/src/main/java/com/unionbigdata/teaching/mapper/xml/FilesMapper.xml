@@ -24,8 +24,11 @@
     <select id="findFileByTaskName" resultType="com.unionbigdata.teaching.entity.TaskFiles">
         select * from task_files where task_name = #{taskName}
     </select>
-    <select id="findFileByHash" resultType="java.lang.String">
-        select file_name from file_hash_reference where hash = #{hash}
+    <select id="findFileByHash" resultType="String">
+        SELECT file_name
+        FROM file_hash_reference
+        WHERE hash = #{hash}
+            LIMIT 1
     </select>
     <select id="getFileHashNum" resultType="java.lang.Integer">
         select reference_count from file_hash_reference where file_name = #{fileName}
