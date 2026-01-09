@@ -288,4 +288,9 @@ public class AlgorithmServiceImpl implements IAlgorithmService {
         }
     }
 
+    @Override
+    public Algorithm selectAlgorithmById(Long algorithmId) {
+        return algorithmMapper.selectAlgorithmById(algorithmId);
+    }
+
 }
