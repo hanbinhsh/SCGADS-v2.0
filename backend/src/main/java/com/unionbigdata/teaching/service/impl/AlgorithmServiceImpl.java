@@ -243,9 +243,7 @@ public class AlgorithmServiceImpl implements IAlgorithmService {
     @Override
     public String getAlgorithmFigure(Long algorithmId) {
         // 1. 查询算法信息
-        Algorithm algorithm = algorithmMapper.selectAlgorithmList(new Algorithm() {{
-            setAlgorithmId(algorithmId);
-        }}).stream().findFirst().orElse(null);
+        Algorithm algorithm = algorithmMapper.selectAlgorithmById(algorithmId);
 
         if (algorithm == null || algorithm.getFigurePath() == null) {
             return null;
@@ -271,6 +269,9 @@ public class AlgorithmServiceImpl implements IAlgorithmService {
         // 【关键】路径拼接，包含 figs 目录
         String fullPath = Paths.get(projectRoot, subPath, algoName, "figs", figName).toString();
         File file = new File(fullPath);
+
+        System.out.println(algorithmId);
+        System.out.println(fullPath);
 
         // 3. 读取文件并转 Base64
         if (file.exists() && file.isFile()) {

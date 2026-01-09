@@ -87,5 +87,4 @@ public class AlgorithmController {
             return Result.error("读取图片失败: " + e.getMessage());
         }
     }
-
 }
