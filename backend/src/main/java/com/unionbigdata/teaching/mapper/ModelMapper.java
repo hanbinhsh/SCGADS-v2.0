@@ -20,4 +20,5 @@ public interface ModelMapper {
     // 2. 单独更新备注
     void updateModelRemark(Model model);
 
+    void addChildModel(Model model);
 }

@@ -148,7 +148,8 @@
                 </el-form-item>
                 <el-form-item :label="$t('uploadPage.PretrainModel')" v-if="selectedModel?.pretrainModel == true&&activeTask == 'training'&&pretrain == false">
                   <el-select v-model="parameters.pretrainModel" placeholder="Select Model" class="full-width">
-                    <el-option v-for="model in filteredModels" :key="model.algorithmName" :label="model.algorithmName" :value="model.algorithmName" />
+                    <!-- <el-option v-for="model in filteredModels" :key="model.algorithmName" :label="model.algorithmName" :value="model.algorithmName" /> -->
+                     <el-option v-for="model in pretrainableModels" :key="model.modelName" :label="model.modelName" :value="model.modelId" />
                   </el-select>
                 </el-form-item>
                 <el-form-item v-for="(value, key) in parameterDefaults" :key="key" :label="key">
@@ -204,7 +205,8 @@ export default {
     MainHeader,
   },
   mounted() {
-    this.fetchModels()
+    this.fetchModels();
+    this.fetchTrainedModels();
     const savedState = localStorage.getItem('sidebarCollapsed');
     if (savedState !== null) {
       this.isCollapsed = savedState === 'true';
@@ -222,11 +224,11 @@ export default {
       figure: '', // 选中的模型图片
       parameters: {}, // 选中的模型参数
       parameterDefaults: {}, // 默认参数
+      trainedModels: [],
       selectedModel: '',
       loading:false,
       activeTask: 'annotation', // 默认选中的任务
       isCollapsed: false,
-
       pretrain: false
     };
   },
@@ -266,7 +268,7 @@ export default {
           }
         });
       }
-
+      
       // 3. 调用后端接口获取模型图片
       this.figure = ""; // 先清空旧图
       try {
@@ -288,6 +290,21 @@ export default {
       this.parameterDefaults = paramObj;
     }
   },
+
+    async fetchTrainedModels() {
+    try {
+      const response = await axios.get('/api/model/findAllModels'); 
+      // 兼容 Result 包装类
+      if (response.data && Array.isArray(response.data.data)) {
+        this.trainedModels = response.data.data;
+      } else if (Array.isArray(response.data)) {
+        this.trainedModels = response.data;
+      }
+    } catch (error) {
+      console.error("Failed to fetch trained models:", error);
+    }
+  },
+
     handleResetClick() {
       this.tagFile = [];
       this.scATACSeqFile = [];
@@ -505,7 +522,19 @@ export default {
         }
         return false;
       });
-    }
+    },
+    pretrainableModels() {
+    if (!this.selectedModel) return [];
+    
+    // 逻辑：
+    // 1. 必须是已训练的模型实例 (trainedModels)
+    // 2. 该模型使用的算法 (algorithmId) 必须与当前选择的算法 (selectedModel.algorithmId) 一致
+    //    或者根据业务需求，只要是同类型的算法也可以
+    return this.trainedModels.filter(m => {
+      // 假设要求同一种算法训练出来的模型才能作为预训练模型
+      return m.algorithmId === this.selectedModel.algorithmId && !!m.pretrainModelPath;
+    });
+  }
   },
   watch: {
     activeTask() {
