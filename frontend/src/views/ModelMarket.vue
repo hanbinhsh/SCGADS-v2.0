@@ -243,7 +243,7 @@
         <el-input v-model="modelEditing.modelName"></el-input>
       </el-form-item>
       
-      <el-form-item label="Parameters">
+      <el-form-item :label="$t('ModelManage.Parameters')">
         <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters.</div>
         <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
           <el-input v-model="param.key" disabled style="width: 40%;" placeholder="Key"></el-input>
