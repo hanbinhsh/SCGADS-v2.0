@@ -128,7 +128,7 @@
                 <!-- 模型选择 -->
                 <el-form-item :label="$t('uploadPage.ModelSelect')">
                   <el-select v-model="parameters.model" @change="selectModel(parameters.model)" placeholder="Select Model" class="full-width">
-                    <el-option v-for="model in filteredModels" :key="model.algorithmName" :label="model.algorithmName" :value="model.algorithmName" />
+                    <el-option v-for="model in trainedModels" :key="model.modelName" :label="model.modelName" :value="model.modelId" />
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="$t('database.models.remark')">
@@ -509,6 +509,7 @@ export default {
     }
   },
   computed: {
+
     filteredModels() {
       return this.models.filter(model => {
         if (this.activeTask === "annotation") {

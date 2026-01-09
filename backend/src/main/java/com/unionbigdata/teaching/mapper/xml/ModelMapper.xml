@@ -38,4 +38,40 @@
         FROM model
         WHERE model_id = #{baseModel}
     </select>
+
+    <!-- 1. 新增 ResultMap 用于映射连表查询字段 -->
+    <resultMap id="ModelDetailResult" type="com.unionbigdata.teaching.entity.Model">
+        <id property="modelId" column="model_id"/>
+        <result property="algorithmId" column="algorithm_id"/>
+        <result property="modelName" column="model_name"/>
+        <result property="modelPath" column="model_path"/>
+        <result property="parameter" column="parameter"/>
+        <result property="extractLabels" column="extract_labels"/>
+        <result property="pretrainModelPath" column="pretrain_model_path"/>
+        <result property="baseModel" column="base_model"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="creatorId" column="creator_id"/>
+
+        <!-- 扩展字段 -->
+        <result property="algorithmName" column="algorithm_name"/>
+        <result property="algorithmType" column="algorithm_type"/>
+    </resultMap>
+
+    <!-- 2. 新增连表查询方法 -->
+    <select id="selectModelsWithDetails" resultMap="ModelDetailResult">
+        SELECT
+            m.*,
+            a.algorithm_name,
+            a.algorithm_type
+        FROM model m
+                 LEFT JOIN algorithm a ON m.algorithm_id = a.algorithm_id
+        WHERE m.creator_id = #{userId}
+        ORDER BY m.created_time DESC
+    </select>
+
+    <!-- 3. 新增更新备注方法 -->
+    <update id="updateModelRemark">
+        update model set parameter = #{parameter} where model_id = #{modelId}
+    </update>
+
 </mapper>

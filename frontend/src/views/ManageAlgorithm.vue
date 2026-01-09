@@ -480,7 +480,7 @@ export default {
       formData.append('remark', this.algorithmAdding.remark);
       formData.append('userName', this.algorithmAdding.userName);
       formData.append('companyName', this.algorithmAdding.companyName);
-      formData.append('pretrainModel', this.algorithmAdding.pretrainModel);
+      formData.append('pretrainModel', this.algorithmAdding.pretrainModel ? 1 : 0);
 
       const res = await axios.post('/api/algorithm/add', formData);
       if (res.data.code === 1 || res.data.code === 200) {
