@@ -41,11 +41,16 @@ public class TaskProgress {
         // 获取任务
         ITaskService taskServer = SpringUtils.getBean(ITaskService.class);
         Task task = taskServer.findTaskByTaskName(taskName);
-        // 获取任务所选训练模型
+        // 获取任务所选训练模型 (预测任务)
         IModelService ModelServer = SpringUtils.getBean(IModelService.class);
-        Model model = ModelServer.getModelById(task.getModelId());
-        // 获取所选预训练模型
-        Model PretrainModel = ModelServer.getModelById(task.getPretrainModelId()); // 选中的预训练模型ID
+        Model model = ModelServer.getModelById(task.getAlgorithmId());
+        // 获取所选预训练模型 (预测任务)
+        Model PretrainModel;
+        if(model.getBaseModel() == -1){ // 如果模型选择了重新预训练，即base_model不为-1
+            PretrainModel = model;
+        }else{ // 未选择重新预训练, 预训练模型应为base_model, 这里task.getPretrainModelId()的字段应该没有使用
+            PretrainModel = ModelServer.getModelById(model.getBaseModel()); // 选中的预训练模型ID
+        }
         // 获取任务算法
         IAlgorithmService AlgorithmServer = SpringUtils.getBean(IAlgorithmService.class);
         Algorithm algorithm = AlgorithmServer.selectAlgorithmById(task.getAlgorithmId());
@@ -107,7 +112,7 @@ public class TaskProgress {
         } else if(task.getType().split(":")[0].equals("training")) { // 训练
             // 仅使用算法文件
             // 重新预训练
-            ///  无需格外处理
+            /// 无需格外处理
             // 不重新预训练，读取用户选择的预训练模型
             if(algorithm.getPretrainModel() == 1 && !task.isRePretrain()){
                 pretrainPath =  PretrainModel.getPretrainModelPath();

@@ -76,7 +76,7 @@ CREATE TABLE `model` (
     `parameter` TEXT 								  COMMENT '模型参数配置',
     `extract_labels` TEXT                 NOT NULL    COMMENT '标签映射存储路径',
     `pretrain_model_path` TEXT                        COMMENT '预训练模型存储路径。此参数为空，则表示此模型不存在预训练模型',
-    `base_model` INT default 0                        COMMENT '如果不预训练，选择的预训练模型ID',
+    `base_model` INT default 0                        COMMENT '如果不预训练，选择的预训练模型ID，为-1则说明选择了重新预训练',
     `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '训练完成时间',
     `creator_id` INT                                  COMMENT '训练者ID',
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`),
@@ -94,12 +94,12 @@ CREATE TABLE `task`(
     `status` TINYINT DEFAULT 0                      NOT NULL COMMENT '状态',
     `details` TEXT                                           COMMENT '详情',
     `uploader_id` INT                               NOT NULL COMMENT '上传者ID',
-    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型',
+    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
     `parameters` TEXT                                        COMMENT '任务参数',
-    `algorithm_id` INT                              NOT NULL COMMENT '算法ID',
+    `algorithm_id` INT                              NOT NULL COMMENT '算法ID（训练时）/模型ID（预测时）',
     `re_pretrain` bool                                       COMMENT '重新预训练',
-	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）', 
-    `model_id` INT                                    		 COMMENT '训练模型ID',
+	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）（未使用？）', 
+    `model_id` INT                                    		 COMMENT '训练模型ID（未使用？）',
     FOREIGN KEY (`uploader_id`) REFERENCES `sys_user`(`user_id`),
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`)
 );
