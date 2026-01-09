@@ -320,6 +320,8 @@ const en = {
       AddAlgorithmNote: "Note: The uploaded compressed file will be decompressed to the specified folder in the backend",
       Upload_Algorithm_Package: "Upload Algorithm Package (.zip)",
       BatchDelete_note: "Are you sure you want to delete the selected algorithms?",
+      AddSuccess: "Algorithm added successfully",
+      BatchDeleteSuccess: "Batch delete completed",
     }
   },
   navigateBar: {

@@ -486,7 +486,7 @@ export default {
       if (res.data.code === 1 || res.data.code === 200) {
         await this.uploadAlgorithmPackage();
         
-        ElMessage.success('Algorithm added successfully');
+        ElMessage.success(this.$t('database.algorithm.AddSuccess'));
         this.addDialogVisible = false;
         this.fetchListData();
         this.algorithmAddingReset();
@@ -550,7 +550,7 @@ export default {
       for(const item of this.selectedDatas) {
         await axios.delete(`/api/algorithm/delete?algorithmId=${item.algorithmId}`);
       }
-      ElMessage.success('Batch delete completed');
+      ElMessage.success(this.$t('database.algorithm.BatchDeleteSuccess'));
       this.batchDeleteDialogVisible = false;
       this.fetchListData();
     },

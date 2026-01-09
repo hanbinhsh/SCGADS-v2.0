@@ -320,6 +320,8 @@ const zh =  {
       AddAlgorithmNote: "注意：上传的压缩文件将在后端解压到指定文件夹中",
       Upload_Algorithm_Package: "上传算法包 (.zip)",
       BatchDelete_note: "您确定要删除所选的算法吗？",
+      AddSuccess: "算法添加成功",
+      BatchDeleteSuccess: "批量删除完成",
     }
   },
   navigateBar: {
