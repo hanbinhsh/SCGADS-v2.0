@@ -110,6 +110,9 @@ public class Task {
   public boolean getRePretrain() {
     return rePretrain;
   }
+  public boolean isRePretrain() {
+    return rePretrain;
+  }
 
   public void setRePretrain(boolean rePretrain) {
     this.rePretrain = rePretrain;

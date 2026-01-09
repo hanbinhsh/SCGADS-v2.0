@@ -24,4 +24,18 @@
     <select id="getAllModels" resultType="com.unionbigdata.teaching.entity.Model">
         select * from model
     </select>
+
+    <select id="getModelById" resultType="com.unionbigdata.teaching.entity.Model">
+        select * from model where model_id = #{modelId}
+    </select>
+    <select id="findModelsByUserID" resultType="com.unionbigdata.teaching.entity.Model">
+        SELECT *
+            FROM model
+            WHERE creator_id = #{userID};
+    </select>
+    <select id="getBaseModelName" resultType="java.lang.String">
+        SELECT model_name
+        FROM model
+        WHERE model_id = #{baseModel}
+    </select>
 </mapper>
