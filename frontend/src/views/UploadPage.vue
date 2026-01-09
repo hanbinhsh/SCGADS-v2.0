@@ -70,7 +70,7 @@
                     </el-icon>
                     <div class="el-upload__text">{{ $t('uploadPage.Dropfilehereor') }}<em>{{ $t('uploadPage.clicktoupload') }}</em></div>
                     <template #tip>
-                      <div class="el-upload__tip" v-if="(activeTask === 'training' || activeTask === 'annotation') && selectedModel.algorithmType === 'multi'">
+                      <div class="el-upload__tip" v-if="(activeTask === 'training' || activeTask === 'annotation') && selectedModel?.algorithmType === 'multi'">
                         {{ $t('uploadPage.Upload') }} scRNA-seq {{ $t('uploadPage.file') }} (.h5/.h5ad/.npy)
                       </div>
                       <div class="el-upload__tip" v-else>
@@ -84,7 +84,7 @@
                   :xs="24" 
                   :sm="activeTask === 'training' ? 12 : 12" 
                   :md="activeTask === 'training' ? 8 : 12" 
-                  v-if="selectedModel.algorithmType === 'multi' && (activeTask === 'training' || activeTask === 'annotation')"
+                  v-if="selectedModel?.algorithmType === 'multi' && (activeTask === 'training' || activeTask === 'annotation')"
                 >
                   <el-upload v-model:file-list="scATACSeqFile" class="upload" drag action="" :limit="1" :auto-upload="false">
                     <el-icon class="el-icon--upload">
@@ -100,7 +100,7 @@
                 <el-col 
                   :xs="24" 
                   :sm="12" 
-                  :md="selectedModel.algorithmType !== 'multi'? 12 : 8" 
+                  :md="selectedModel?.algorithmType !== 'multi'? 12 : 8" 
                   v-if="activeTask === 'training'"
                 >
                   <el-upload v-model:file-list="tagFile" class="upload" drag action="" :limit="1" :auto-upload="false">
@@ -132,7 +132,7 @@
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="$t('database.models.remark')">
-                  {{ selectedModel.remark }}
+                  {{ selectedModel?.remark }}
                 </el-form-item>
               </el-form>
             </el-card>
@@ -143,7 +143,7 @@
                   <p>{{ $t('uploadPage.annoAlart') }}</p>
                 </el-alert>
                 <br v-if="activeTask === 'annotation'">
-                <el-form-item :label="$t('uploadPage.RePretrain')" v-if="selectedModel.pretrainModel == true&&activeTask == 'training'">
+                <el-form-item :label="$t('uploadPage.RePretrain')" v-if="selectedModel?.pretrainModel == true&&activeTask == 'training'">
                   <el-switch v-model="pretrain" style="margin-left: auto;"></el-switch>
                 </el-form-item>
                 <el-form-item v-for="(value, key) in parameterDefaults" :key="key" :label="key">
@@ -493,7 +493,7 @@ export default {
           return model.algorithmType === "single" || model.algorithmType === "multi";
         }
         if (this.activeTask === "training") {
-          return (model.algorithmType === "single" || model.algorithmType === "multi") && model.baseModel==0;
+          return (model.algorithmType === "single" || model.algorithmType === "multi")
         }
         if (this.activeTask === "denoising") {
           return model.algorithmType === "deno";

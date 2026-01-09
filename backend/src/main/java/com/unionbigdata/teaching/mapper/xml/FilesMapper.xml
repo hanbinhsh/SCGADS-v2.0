@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unionbigdata.teaching.mapper.FilesMapper">
+    <insert id="insertFiles">
+        insert into task_files (task_name) values(#{taskName} )
+    </insert>
+    <insert id="insertFileHash">
+        insert into file_hash_reference(hash, file_name) values (#{hash}, #{randomFileName})
+    </insert>
+    <update id="updateFiles1">
+        update task_files set scRNA_seq_file = #{randomFileName} where task_name = #{taskName}
+    </update>
+    <update id="updateFiles2">
+        update task_files set scATAC_seq_file = #{randomFileName} where task_name = #{taskName}
+    </update>
+    <update id="updateFiles3">
+        update task_files set Tag_file = #{randomFileName} where task_name = #{taskName}
+    </update>
+    <update id="updateFileHashNum">
+        update file_hash_reference set reference_count = reference_count + #{index} where file_name = #{fileName}
+    </update>
+    <select id="findFileByTaskName" resultType="com.unionbigdata.teaching.entity.TaskFiles">
+        select * from task_files where task_name = #{taskName}
+    </select>
+    <select id="findFileByHash" resultType="java.lang.String">
+        select file_name from file_hash_reference where hash = #{hash}
+    </select>
+    <select id="getFileHashNum" resultType="java.lang.Integer">
+        select reference_count from file_hash_reference where file_name = #{fileName}
+    </select>
+    <select id="findFilesByTaskName" resultType="com.unionbigdata.teaching.entity.TaskFiles">
+        select * from task_files where task_name = #{taskName}
+    </select>
+    <select id="getEncryptionKeys" resultType="com.unionbigdata.teaching.entity.EncryptionKeys">
+        select * from encryption_keys where id = #{id}
+    </select>
+</mapper>

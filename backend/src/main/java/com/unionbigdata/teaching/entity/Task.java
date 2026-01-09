@@ -13,7 +13,7 @@ public class Task {
   private String type;
   private String parameters;
   private long algorithmId;
-  private long rePretrain;
+  private boolean rePretrain;
   private long modelId;
 
 
@@ -107,11 +107,11 @@ public class Task {
   }
 
 
-  public long getRePretrain() {
+  public boolean getRePretrain() {
     return rePretrain;
   }
 
-  public void setRePretrain(long rePretrain) {
+  public void setRePretrain(boolean rePretrain) {
     this.rePretrain = rePretrain;
   }
 

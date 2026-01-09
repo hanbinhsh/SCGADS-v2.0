@@ -84,6 +84,7 @@ CREATE TABLE `model` (
 );
 
 -- 4.1 任务表
+drop table if exists `task`;
 CREATE TABLE `task`(
     `task_id` INT AUTO_INCREMENT PRIMARY KEY        NOT NULL COMMENT '任务ID',
     `task_name` VARCHAR(50) UNIQUE                  NOT NULL COMMENT '任务名',
@@ -96,20 +97,20 @@ CREATE TABLE `task`(
     `parameters` TEXT                                        COMMENT '任务参数',
     `algorithm_id` INT                              NOT NULL COMMENT '算法ID',
     `re_pretrain` bool                                       COMMENT '重新预训练',
-    `model_id` INT                                    COMMENT '产出的模型ID',
+    `model_id` INT                                    		 COMMENT '产出的模型ID',
     FOREIGN KEY (`uploader_id`) REFERENCES `sys_user`(`user_id`),
-    FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`),
-    FOREIGN KEY (`model_id`) REFERENCES `model`(`model_id`)
+    FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`)
 );
 
 -- 4.2 任务文件表
-CREATE TABLE `task_files`(
-    `file_id` INT AUTO_INCREMENT PRIMARY KEY        NOT NULL COMMENT '文件ID',
-    `task_id` INT                                   NOT NULL COMMENT '关联任务ID',
-    `file_key` VARCHAR(50)                          NOT NULL COMMENT '文件标识',
-    `file_path` TEXT                                NOT NULL COMMENT '文件路径',
-    `original_name` VARCHAR(255)                             COMMENT '原始文件名',
-    FOREIGN KEY (`task_id`) REFERENCES `task`(`task_id`)
+drop table if exists `task_files`;
+create table `task_files`(
+  `file_id` int AUTO_INCREMENT PRIMARY KEY  	NOT NULL	COMMENT '文件ID',
+  `scRNA_seq_file` varchar(100) 							COMMENT 'scRNA-seq文件名',
+  `scATAC_seq_file` varchar(100) 							COMMENT 'scATAC-seq文件名',
+  `Tag_file` varchar(100) 									COMMENT 'Tag文件名',
+  `task_name` varchar(20)                       NOT NULL    COMMENT '任务名',
+  FOREIGN KEY (`task_name`) REFERENCES task(`task_name`)
 );
 
 -- 4.3 文件哈希引用表
