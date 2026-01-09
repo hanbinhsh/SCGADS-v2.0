@@ -20,11 +20,12 @@ public class ModelController {
     private IModelService modelService;
 
     @RequestMapping("/addModel")
-    public Result addModel(@RequestParam("modelName") String modelName,
+    public Result addModel(@RequestParam("algorithmId") long algorithmId,
+                           @RequestParam("modelName") String modelName,
                            @RequestParam("modelPath") String modelPath,
-                           @RequestParam("pretrainModelPath") String pretrainModelPath,
-                           @RequestParam("algorithmId") long algorithmId,
+                           @RequestParam("parameter") String parameter,
                            @RequestParam("extractLabels") String extractLabels,
+                           @RequestParam("pretrainModelPath") String pretrainModelPath,
                            @RequestParam("baseModel") long baseModel,
                            @RequestParam("creatorId") long creatorId
                            ) {
@@ -32,6 +33,8 @@ public class ModelController {
         model.setModelName(modelName);
         model.setAlgorithmId(algorithmId);
         model.setModelPath(modelPath);
+        System.out.println(parameter);
+        model.setParameter(parameter);
         model.setPretrainModelPath(pretrainModelPath);
         model.setExtractLabels(extractLabels);
         model.setBaseModel(baseModel);
@@ -74,24 +77,4 @@ public class ModelController {
         return Result.success();
     }
 
-    @PostMapping("/addChildModel")
-    public Result addChildModel(@RequestParam("taskName") String taskName,
-                                @RequestParam("modelPath") String modelPath,
-                                @RequestParam("pretrainModelPath") String pretrainModelPath,
-                                @RequestParam("parameters") String parameters,
-                                @RequestParam("extractLabels") String extractLabels,
-                                @RequestParam("userId") Long userId,
-                                @RequestParam("base_model") long base_model) {
-        Model model = modelService.getModelById(base_model);    // 获取基础模型
-        model.setModelName(taskName);                           // 更改模型名称为任务名
-        model.setModelPath(modelPath);                          // 更新模型地址
-        model.setPretrainModelPath(pretrainModelPath);          // 更新预训练模型地址
-        model.setParameter(parameters);                         // 更新参数
-        model.setExtractLabels(extractLabels);                  // 更新标签映射
-        model.setCreatorId(userId);                             // 更新用户名
-        model.setBaseModel(base_model);                         // 更新预训练模型
-
-        modelService.addChildModel(model);
-        return Result.success();
-    }
 }

@@ -381,7 +381,7 @@ export default {
 
       // 调用接口检查任务名称是否存在
       const response = await axios.post('/api/checkExistsTaskByTaskName?taskName=' + this.taskName);
-      if (response.data.code === 1) {
+      if (response.data.code === 200) {
         // 如果任务名称可用，继续上传文件
         this.UploadFiles();
       } else {
@@ -414,7 +414,7 @@ export default {
       const response = await axios.post('/api/insertTask', task);
       console.log(response);
 
-      if (response.data.code === 1) {
+      if (response.data.code === 200) {
         await axios.post('/api/insertFile', { taskName: this.taskName });
 
         const files = [

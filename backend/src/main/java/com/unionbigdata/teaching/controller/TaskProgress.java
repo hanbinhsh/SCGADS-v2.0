@@ -88,6 +88,8 @@ public class TaskProgress {
         String checkpointPath = "";
         String pretrainPath = "";
 
+        Long pretrainModelId = (long) -1;
+
 
         if(task.getType().split(":")[0].equals("annotation")){ // 注释任务
             /// 注意只有有预训练的算法才会存在预训练模型
@@ -107,13 +109,17 @@ public class TaskProgress {
             // 重新预训练
             ///  无需格外处理
             // 不重新预训练，读取用户选择的预训练模型
-            if(algorithm.getPretrainModel() == 1 && task.isRePretrain()){
+            if(algorithm.getPretrainModel() == 1 && !task.isRePretrain()){
                 pretrainPath =  PretrainModel.getPretrainModelPath();
+                pretrainModelId = PretrainModel.getModelId();
             }
             // TODO 仅预训练
             // 设置算法路径
             scriptPath = pythonScriptPath + algorithm.getTrainFilePath();
-            // 无需标签映射
+            // 标签路径
+            String labelPathBD  = getUploadLocation() + files.getTagFile();
+            labelPath = getUploadLocation() + "temp/" + files.getTagFile();
+            decryptFile(labelPathBD , labelPath);
         } else { // 降噪
             // TODO 降噪
         }
@@ -153,7 +159,7 @@ public class TaskProgress {
         List<String> command = buildCommand(scriptPath, atacPath, rnaPath, labelPath,
                                             checkpointPath, outputPath, userName, taskName, userId,
                                             task.getType(), parameters, usePretrained, pretrainPath,
-                                            String.valueOf(PretrainModel.getModelId()));
+                                            String.valueOf(pretrainModelId), algorithm.getAlgorithmId());
 
         // 启动进程
         System.out.println("任务 " + taskName + " 处理中" + task.getType());
@@ -241,7 +247,7 @@ public class TaskProgress {
     // 构造命令表
     private List<String> buildCommand(String scriptPath, String atacPath, String rnaPath, String labelPath,
                                       String checkpointPath, String outputPath, String userName, String taskName, Long user_id,
-                                      String taskType, String parameters, String usePretrained, String pretrainPath, String base_model) {
+                                      String taskType, String parameters, String usePretrained, String pretrainPath, String base_model, Long algorithmId) {
         List<String> command = new ArrayList<>(Arrays.asList(
             "python", scriptPath,
             "--atac_path", atacPath,
@@ -253,7 +259,8 @@ public class TaskProgress {
             "--task_name", taskName,
             "--task_type", taskType,
             "--base_model", base_model,             // 如果不预训练，选择的预训练模型ID
-            "--user_id", user_id.toString()
+            "--user_id", user_id.toString(),
+            "--algorithmId", algorithmId.toString()
         ));
 
         if ("true".equalsIgnoreCase(usePretrained)&&taskType.split(":")[0].equals("training")) { // 预训练参数
@@ -265,6 +272,8 @@ public class TaskProgress {
         }
 
         if(taskType.split(":")[0].equals("training")){ // 训练参数
+            System.out.println("加入了参数：");
+            System.out.println(parameters);
             command.add("--parameters");
             command.add(parameters);
         }
