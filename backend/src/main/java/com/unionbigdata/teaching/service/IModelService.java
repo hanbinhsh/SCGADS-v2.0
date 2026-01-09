@@ -17,4 +17,11 @@ public interface IModelService {
     List<Model> findModelsByUserID(long userId);
     String getBaseModelName(Long baseModel);
     void uploadAndUnzipPackage(MultipartFile file, String modelName, String modelType) throws Exception;
+    void addChildModel(Model model);
+
+    // 获取带详情的列表
+    List<Model> findModelsWithDetails(Long userId);
+
+    // 更新备注
+    void updateModelRemark(Model model);
 }

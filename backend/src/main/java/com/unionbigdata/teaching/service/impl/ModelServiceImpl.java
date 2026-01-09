@@ -61,6 +61,11 @@ public class ModelServiceImpl implements IModelService {
     }
 
     @Override
+    public void addChildModel(Model model) {
+        modelMapper.addChildModel(model);
+    }
+
+    @Override
     public void uploadAndUnzipPackage(MultipartFile file, String modelName, String modelType) throws Exception {
         if (file == null || file.isEmpty()) {
             throw new Exception("上传文件不能为空");
@@ -184,4 +189,16 @@ public class ModelServiceImpl implements IModelService {
             zipEntry = zis.getNextEntry();
         }
     }
+
+    @Override
+    public List<Model> findModelsWithDetails(Long userId) {
+        // 调用新的 Mapper 方法 (带连表)
+        return modelMapper.selectModelsWithDetails(userId);
+    }
+
+    @Override
+    public void updateModelRemark(Model model) {
+        modelMapper.updateModelRemark(model);
+    }
+
 }

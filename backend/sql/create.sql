@@ -99,7 +99,7 @@ CREATE TABLE `task`(
     `algorithm_id` INT                              NOT NULL COMMENT '算法ID',
     `re_pretrain` bool                                       COMMENT '重新预训练',
 	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）', 
-    `model_id` INT                                    		 COMMENT '产出的模型ID',
+    `model_id` INT                                    		 COMMENT '训练模型ID',
     FOREIGN KEY (`uploader_id`) REFERENCES `sys_user`(`user_id`),
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`)
 );

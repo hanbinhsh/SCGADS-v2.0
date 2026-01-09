@@ -13,4 +13,12 @@ public interface ModelMapper {
     Model getModelById(Long modelId);
     List<Model> findModelsByUserID(long userID);
     String getBaseModelName(Long baseModel);
+
+    // 1. 获取带详情的模型列表 (用于WorkSpace)
+    List<Model> selectModelsWithDetails(@Param("userId") Long userId);
+
+    // 2. 单独更新备注
+    void updateModelRemark(Model model);
+
+    void addChildModel(Model model);
 }
