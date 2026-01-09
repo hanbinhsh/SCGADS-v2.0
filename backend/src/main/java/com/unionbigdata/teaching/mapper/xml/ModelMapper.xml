@@ -17,6 +17,7 @@
             <if test="modelName!=null"> pretrain_model_path = #{pretrainModelPath}, </if>
             <if test="modelName!=null"> parameter = #{parameter}, </if>
         </set>
+        where model_id = #{modelId}
     </update>
     <delete id="deleteModel">
         delete model from model where model_id = #{modelId}

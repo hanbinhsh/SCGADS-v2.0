@@ -84,7 +84,7 @@
                 <!-- 显示算法名称和类型 -->
                 <p class="model-type">
                   {{ getAlgorithmName(model.algorithmId) }}
-                  <el-tag size="small" effect="plain">{{ getAlgorithmTypeLabel(model.algorithmId) }}</el-tag>
+                  <el-tag size="small" effect="plain">{{ model.pretrainModelPath ? $t('modelPage.Pretrain')+"-" : "" }}{{ getAlgorithmTypeLabel(model.algorithmId) }}</el-tag>
                 </p>
                 <!-- 显示算法的备注，因为模型本身没有备注了 -->
                 <p class="model-description">{{ truncateText(getAlgorithmRemark(model.algorithmId), 100) }}</p>
@@ -103,7 +103,7 @@
                     <el-icon><Edit /></el-icon>
                     {{ $t('modelPage.Edit') }}
                   </el-button>
-                  <el-button type="success" size="small" @click="viewModelImage(model)" v-if="model.figureByte">
+                  <el-button type="success" size="small" @click="viewModelImage(model)">
                     <el-icon><View /></el-icon>
                     {{ $t('modelPage.Image') }}
                   </el-button>
@@ -182,17 +182,17 @@
   </el-dialog>
 
   <!-- Model Details Dialog -->
-  <el-dialog v-model="showModelDetails" :title="selectedData.modelName" width="600px" align-center>
+  <el-dialog v-model="showModelDetails" :title="selectedData.modelName" width="550px" align-center>
     <div class="model-details-info" style="width: 100%;">
       <el-descriptions :column="1" border>
-        <el-descriptions-item label="Algorithm">
+        <el-descriptions-item :label="$t('database.algorithm.algorithm_type')">
           {{ getAlgorithmName(selectedData.algorithmId) }}
         </el-descriptions-item>
         
         <el-descriptions-item :label="$t('database.models.model_type')">
           <el-tag>{{ getAlgorithmTypeLabel(selectedData.algorithmId) }}</el-tag>
         </el-descriptions-item>
-
+        
         <el-descriptions-item :label="$t('database.models.pretrain_model_path')" v-if="selectedData.pretrainModelPath">
           <span class="path-text">{{ selectedData.pretrainModelPath }}</span>
         </el-descriptions-item>
@@ -210,13 +210,15 @@
         </el-descriptions-item>
 
         <el-descriptions-item :label="$t('modelPage.DefaultParameters')">
-          <div v-if="!selectedData.parameter" style="color: #909399;">None</div>
-          <!-- 解析参数字符串 "A:1;B:2" -->
-          <div v-else v-for="(item, index) in parseParameters(selectedData.parameter)" :key="index" style="margin-bottom: 4px;">
-            <el-tag size="small" type="info">{{ item.key }}</el-tag> 
-            <span style="margin: 0 8px;">:</span> 
-            <span style="font-weight: bold;">{{ item.value }}</span>
-          </div>
+          <el-scrollbar max-height="150px">
+            <el-row v-for="(param, index) in (selectedData.parameter || '').split(',')" :key="index">
+              <el-col :span="24">
+                <el-tag type="info" class="param-tag">
+                  {{ param.trim() }}
+                </el-tag>
+              </el-col>
+            </el-row>
+          </el-scrollbar>
         </el-descriptions-item>
       </el-descriptions>
     </div>
@@ -241,7 +243,7 @@
         <el-input v-model="modelEditing.modelName"></el-input>
       </el-form-item>
       
-      <el-form-item label="Parameters">
+      <el-form-item :label="$t('ModelManage.Parameters')">
         <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters.</div>
         <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
           <el-input v-model="param.key" disabled style="width: 40%;" placeholder="Key"></el-input>
@@ -388,7 +390,7 @@ export default {
     parseParameters(str) {
       if (!str) return [];
       const res = [];
-      str.split(';').forEach(pair => {
+      str.split(',').forEach(pair => {
         if (pair.trim()) {
           const idx = pair.indexOf(':');
           if (idx > -1) {
@@ -402,7 +404,7 @@ export default {
       return res;
     },
     stringifyParameters(arr) {
-      return arr.map(p => `${p.key}:${p.value}`).join(';');
+      return arr.map(p => `${p.key}:${p.value}`).join(',');
     },
 
     // ================= 筛选逻辑 =================
@@ -518,7 +520,7 @@ export default {
       formData.append('creatorId', this.modelEditing.creatorId);
 
       try {
-        const response = await axios.post('/api/model/updateModel', formData);
+        const response = await axios.post('/api/model/updateModelByModelId', formData);
         if (response.data.code === 1 || response.data.code === 200) {
           ElMessage.success('Model updated successfully');
           this.showEditDialog = false;
@@ -646,30 +648,256 @@ export default {
 </script>
 
 <style scoped>
-.model-container { flex-grow: 1; display: flex; flex-direction: column; margin-left: 150px; padding-bottom: 20px; }
-.sidebar { position: fixed; left: 0; top: 60px; bottom: 0; background-color: #fff; border-right: 1px solid #e6e6e6; z-index: 10; transition: width 0.3s; }
-.sidebar-toggle { height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom: 1px solid #f0f0f0; color: #909399; }
-.sidebar-toggle:hover { background-color: #f5f7fa; color: #409EFF; }
-.rotate-180 { transform: rotate(180deg); transition: transform 0.3s; }
+/* Model container */
+.model-container {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: 150px;
+  padding-bottom: 20px;
+}
 
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.model-card { height: 100%; transition: all 0.3s; border-radius: 8px; overflow: hidden; }
-.model-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-.model-image-container { height: 160px; background-color: #f5f7fa; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.model-image { width: 100%; height: 100%; object-fit: cover; }
-.no-image { color: #909399; font-size: 14px; }
-.model-info { padding: 16px; }
-.model-info h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.model-type { color: #409EFF; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-.model-description { color: #606266; font-size: 14px; margin-bottom: 16px; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.model-actions { display: flex; justify-content: space-between; gap: 5px; }
+/* Page header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
 
-.path-text { font-family: monospace; background-color: #f5f7fa; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
-.pagination { margin-top: 20px; justify-content: center; }
-.footer-button-row { display: flex; justify-content: flex-end; gap: 20px; }
+.page-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+}
 
-@media (max-width: 768px) {
-  .model-container { margin-left: 0; }
-  .sidebar { display: none; }
+.dark-mode .page-header h2 {
+  color: #fff;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  width: 240px;
+}
+
+/* Models Grid */
+.models-grid {
+  margin-bottom: 24px;
+}
+
+.model-col {
+  margin-bottom: 20px;
+}
+
+.model-card {
+  height: 100%;
+  transition: all 0.3s;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.model-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.model-image-container {
+  height: 180px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f7fa;
+}
+
+.model-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.model-card:hover .model-image {
+  transform: scale(1.05);
+}
+
+.model-info {
+  padding: 16px;
+}
+
+.model-info h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.dark-mode .model-info h3 {
+  color: #fff;
+}
+
+.model-type {
+  color: #409EFF;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.model-description {
+  color: #606266;
+  font-size: 14px;
+  margin-bottom: 16px;
+  height: 60px;
+  overflow: hidden;
+}
+
+.dark-mode .model-description {
+  color: #eee;
+}
+
+.model-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.model-details-image {
+  flex: 0 0 40%;
+  max-width: 550px;
+}
+
+.model-details-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.model-details-info h3 {
+  margin-top: 0;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+/* Upload and Edit Forms */
+.form-hint {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.model-upload, .image-upload {
+  width: 100%;
+}
+
+.current-image {
+  margin-bottom: 16px;
+}
+
+.edit-preview-image {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+}
+
+.path-text {
+  /* 核心代码：允许在任意字符间断行 */
+  word-break: break-all; 
+  
+  /* 辅助代码：允许正常换行逻辑 */
+  white-space: normal; 
+  
+  /* 可选：为了好看加点背景和内边距 */
+  font-family: monospace;
+  background-color: #f5f5f5;
+  padding: 5px;
+  border-radius: 4px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 767px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .search-input {
+    width: calc(100% - 150px);
+  }
+  
+  .model-image-container {
+    height: 140px;
+  }
+  
+  .model-details-image {
+    max-width: 100%;
+  }
+  
+  .dialog-footer {
+    padding: 10px 0 0;
+    display: block !important;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .fullscreen-section{
+    margin-top: 0px;
+    margin-bottom: 20px;
+  }
+
+  .model-container{
+     margin-left: 0px;
+  }
+}
+
+/* Element Plus Component Customizations */
+.el-upload-dragger {
+  width: 100%;
+}
+
+.el-dialog__body {
+  padding: 20px 30px;
+}
+
+.dialog-footer {
+  padding: 10px 0 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.param-tag {
+  margin: 2px 0;
+}
+
+.el-scrollbar__view .el-row{
+  margin-bottom: 0;
 }
 </style>

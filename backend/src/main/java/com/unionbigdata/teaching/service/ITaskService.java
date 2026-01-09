@@ -5,7 +5,7 @@ import com.unionbigdata.teaching.entity.Task;
 import java.util.Map;
 
 public interface ITaskService {
-void insertTask(Task task);
+    void insertTask(Task task);
     Map<Object,Object> findTasksByUserId(Long id);
     void deleteTasksByTaskId(Long id);
     Map<Object,Object> findAllTasksWithUserInformation();

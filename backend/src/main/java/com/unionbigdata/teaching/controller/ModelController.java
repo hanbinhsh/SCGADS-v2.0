@@ -56,8 +56,9 @@ public class ModelController {
         return Result.success();
     }
 
-    @RequestMapping("/updateModel")
-    public Result updateModel(@RequestParam("modelName") String modelName,
+    @RequestMapping("/updateModelByModelId")
+    public Result updateModel(@RequestParam("modelId") long modelId,
+                              @RequestParam("modelName") String modelName,
                               @RequestParam("modelPath") String modelPath,
                               @RequestParam("pretrainModelPath") String pretrainModelPath,
                               @RequestParam("algorithmId") long algorithmId,
@@ -66,6 +67,7 @@ public class ModelController {
                               @RequestParam("parameter") String parameter
     ) {
         Model model = new Model();
+        model.setModelId(modelId);
         model.setModelName(modelName);
         model.setAlgorithmId(algorithmId);
         model.setModelPath(modelPath);
