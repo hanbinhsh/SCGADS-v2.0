@@ -17,7 +17,7 @@ def ensure_directory(path):
 
 def main_umap(username, taskname, has_labels, outputnpy_dir, output_dir, label_dir, seq_dir):
     requests.post(
-        f"http://localhost:8868/complete?info=" + f"用户{username}的umap任务{taskname}正在处理，结果生成到{output_dir}")
+        f"http://localhost:8828/complete?info=" + f"用户{username}的umap任务{taskname}正在处理，结果生成到{output_dir}")
     try:
         ensure_directory(output_dir)
 
@@ -82,17 +82,17 @@ def main_umap(username, taskname, has_labels, outputnpy_dir, output_dir, label_d
         print("运行成功，文件已生成至:", output_dir)
 
         # 发送 HTTP 请求
-        requests.post(f"http://localhost:8868/complete?info=" + f"用户{username}的umap任务{taskname}处理完成，结果生成到{output_dir}")
+        requests.post(f"http://localhost:8828/complete?info=" + f"用户{username}的umap任务{taskname}处理完成，结果生成到{output_dir}")
         # 设置任务为成功
-        requests.post(f"http://localhost:8868/updateTaskStatusByTaskName?taskName={taskname}&status=2")
+        requests.post(f"http://localhost:8828/updateTaskStatusByTaskName?taskName={taskname}&status=2")
     except Exception as e:
-        requests.post(f"http://localhost:8868/complete?info=" + f"用户{username}的umap任务{taskname}出错：{e}")
+        requests.post(f"http://localhost:8828/complete?info=" + f"用户{username}的umap任务{taskname}出错：{e}")
         # 设置任务为错误
-        requests.post(f"http://localhost:8868/updateTaskStatusByTaskName?taskName={taskname}&status=-1")
+        requests.post(f"http://localhost:8828/updateTaskStatusByTaskName?taskName={taskname}&status=-1")
 
 def main_tsne(username, taskname, has_labels, outputnpy_dir, output_dir, label_dir, seq_dir):
     requests.post(
-        f"http://localhost:8868/complete?info=" + f"用户{username}的tsne任务{taskname}正在处理，结果生成到{output_dir}")
+        f"http://localhost:8828/complete?info=" + f"用户{username}的tsne任务{taskname}正在处理，结果生成到{output_dir}")
     try:
         ensure_directory(output_dir)
 
@@ -162,12 +162,12 @@ def main_tsne(username, taskname, has_labels, outputnpy_dir, output_dir, label_d
         print("运行成功，文件已生成至:", output_dir)
 
         # 发送 HTTP 请求
-        requests.post(f"http://localhost:8868/complete?info=" + f"用户{username}的tsne任务{taskname}处理完成，结果生成到{output_dir}")
+        requests.post(f"http://localhost:8828/complete?info=" + f"用户{username}的tsne任务{taskname}处理完成，结果生成到{output_dir}")
         main_umap(username, taskname, has_labels, outputnpy_dir, output_dir, label_dir, seq_dir)
     except Exception as e:
-        requests.post(f"http://localhost:8868/complete?info=" + f"用户{username}的tsne任务{taskname}出错：{e}")
+        requests.post(f"http://localhost:8828/complete?info=" + f"用户{username}的tsne任务{taskname}出错：{e}")
         # 设置任务为错误
-        requests.post(f"http://localhost:8868/updateTaskStatusByTaskName?taskName={taskname}&status=-1")
+        requests.post(f"http://localhost:8828/updateTaskStatusByTaskName?taskName={taskname}&status=-1")
 
 if __name__ == "__main__":
     # tsne->umap->设置任务为成功

@@ -59,18 +59,16 @@
           <el-col :xs="24" :sm="24" :md="14" :lg="14" :xl="14">
             <el-card class="upload-card animate__animated animate__fadeInLeft">
               <el-row :gutter="20" id="upload-row">
-                <el-col 
-                  :xs="24" 
-                  :sm="(activeTask === 'denoising' || (selectedModel?.algorithmType !== 'multi' && activeTask === 'annotation')) ? 24 : 12" 
-                  :md="(activeTask === 'denoising' || (selectedModel?.algorithmType !== 'multi' && activeTask === 'annotation')) ? 24 : activeTask === 'training' ? (selectedModel?.algorithmType !== 'multi'? 12:8) : 12"
-                >
+                
+                <!-- 1. scRNA-seq / sc-seq 文件 (总是显示) -->
+                <!-- 使用 uploadColSpan 自动调整宽度 -->
+                <el-col :xs="24" :sm="uploadColSpan" :md="uploadColSpan">
                   <el-upload v-model:file-list="scRNASeqFile" class="upload" drag action="" :limit="1" :auto-upload="false">
-                    <el-icon class="el-icon--upload">
-                      <UploadFilled />
-                    </el-icon>
+                    <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
                     <div class="el-upload__text">{{ $t('uploadPage.Dropfilehereor') }}<em>{{ $t('uploadPage.clicktoupload') }}</em></div>
                     <template #tip>
-                      <div class="el-upload__tip" v-if="(activeTask === 'training' || activeTask === 'annotation') && selectedModel?.algorithmType === 'multi'">
+                      <!-- 提示文案：多模态显示 scRNA-seq，单模态显示 sc-seq -->
+                      <div class="el-upload__tip" v-if="currentAlgoType === 'multi'">
                         {{ $t('uploadPage.Upload') }} scRNA-seq {{ $t('uploadPage.file') }} (.h5/.h5ad/.npy)
                       </div>
                       <div class="el-upload__tip" v-else>
@@ -80,16 +78,11 @@
                   </el-upload>
                 </el-col>
 
-                <el-col 
-                  :xs="24" 
-                  :sm="activeTask === 'training' ? 12 : 12" 
-                  :md="activeTask === 'training' ? 8 : 12" 
-                  v-if="selectedModel?.algorithmType === 'multi' && (activeTask === 'training' || activeTask === 'annotation')"
-                >
+                <!-- 2. scATAC-seq 文件 -->
+                <!-- 使用 v-if="showATACSlot" 控制显示 -->
+                <el-col :xs="24" :sm="uploadColSpan" :md="uploadColSpan" v-if="showATACSlot">
                   <el-upload v-model:file-list="scATACSeqFile" class="upload" drag action="" :limit="1" :auto-upload="false">
-                    <el-icon class="el-icon--upload">
-                      <UploadFilled />
-                    </el-icon>
+                    <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
                     <div class="el-upload__text">{{ $t('uploadPage.Dropfilehereor') }}<em>{{ $t('uploadPage.clicktoupload') }}</em></div>
                     <template #tip>
                       <div class="el-upload__tip">{{ $t('uploadPage.Upload') }} scATAC-seq {{ $t('uploadPage.file') }} (.h5/.h5ad/.npy)</div>
@@ -97,22 +90,18 @@
                   </el-upload>
                 </el-col>
 
-                <el-col 
-                  :xs="24" 
-                  :sm="12" 
-                  :md="selectedModel?.algorithmType !== 'multi'? 12 : 8" 
-                  v-if="activeTask === 'training'"
-                >
+                <!-- 3. Tag 文件 -->
+                <!-- 使用 v-if="showTagSlot" 控制显示 -->
+                <el-col :xs="24" :sm="uploadColSpan" :md="uploadColSpan" v-if="showTagSlot">
                   <el-upload v-model:file-list="tagFile" class="upload" drag action="" :limit="1" :auto-upload="false">
-                    <el-icon class="el-icon--upload">
-                      <UploadFilled />
-                    </el-icon>
+                    <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
                     <div class="el-upload__text">{{ $t('uploadPage.Dropfilehereor') }}<em>{{ $t('uploadPage.clicktoupload') }}</em></div>
                     <template #tip>
                       <div class="el-upload__tip">{{ $t('uploadPage.Upload') }} {{ $t('uploadPage.Tag') }} {{ $t('uploadPage.file') }} (.csv/.npy)</div>
                     </template>
                   </el-upload>
                 </el-col>
+
               </el-row>
               <!-- 模型图 -->
               <el-row justify="center" class="image-container" id="image-row">
@@ -128,7 +117,12 @@
                 <!-- 模型选择 -->
                 <el-form-item :label="$t('uploadPage.ModelSelect')">
                   <el-select v-model="parameters.model" @change="selectModel(parameters.model)" placeholder="Select Model" class="full-width">
-                    <el-option v-for="model in trainedModels" :key="model.modelName" :label="model.modelName" :value="model.modelId" />
+                    <el-option 
+                      v-for="model in filteredModels" 
+                        :key="activeTask === 'annotation' ? model.modelId : model.algorithmName" 
+                        :label="activeTask === 'annotation' ? model.modelName : model.algorithmName" 
+                        :value="activeTask === 'annotation' ? model.modelName : model.algorithmName" 
+                      />
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="$t('database.models.remark')">
@@ -205,8 +199,7 @@ export default {
     MainHeader,
   },
   mounted() {
-    this.fetchModels();
-    this.fetchTrainedModels();
+    this.initData();
     const savedState = localStorage.getItem('sidebarCollapsed');
     if (savedState !== null) {
       this.isCollapsed = savedState === 'true';
@@ -236,74 +229,138 @@ export default {
     handleTaskSelect(task) {
       this.activeTask = task;
     },
-    async fetchModels() {
-      try {
+    async initData() {
         this.loading = true;
-        const response = await axios.get('/api/algorithm/findAll'); // 调用后端API
-        this.models = response.data.data;
-        this.models.sort((a, b) => a.algorithmId - b.algorithmId);
+        try {
+            // 并行请求：算法列表 + 模型列表
+            const [algoRes, modelRes] = await Promise.all([
+                axios.get('/api/algorithm/findAll'),
+                axios.get('/api/model/findAllModels')
+            ]);
 
-        // 设置默认选中的模型
-        if (this.models.length > 0) {
-          this.selectModel(this.models[0].algorithmName);
+            // 1. 处理算法数据
+            this.models = algoRes.data.data || [];
+            this.models.sort((a, b) => a.algorithmId - b.algorithmId);
+
+            // 2. 处理模型数据
+            if (modelRes.data && Array.isArray(modelRes.data.data)) {
+                this.trainedModels = modelRes.data.data;
+            } else if (Array.isArray(modelRes.data)) {
+                this.trainedModels = modelRes.data;
+            }
+
+            // 3. 数据都准备好了，触发一次默认选中
+            this.setDefaultSelection();
+
+        } catch (error) {
+            console.error("Failed to init data:", error);
+        } finally {
+            this.loading = false;
         }
-        this.loading = false;
-      } catch (error) {
-        console.error("Failed to fetch models:", error);
+    },
+    setDefaultSelection() {
+        // filteredModels 是计算属性，此时已经根据 activeTask 有值了
+        if (this.filteredModels && this.filteredModels.length > 0) {
+            const firstItem = this.filteredModels[0];
+            // 根据任务类型取名
+            const name = this.activeTask === 'annotation' ? firstItem.modelName : firstItem.algorithmName;
+            
+            this.parameters.model = name;
+            this.selectModel(name);
+        }
+    },
+    async selectModel(name) {
+      if (!name) return;
+      
+      let targetEntity = null; // 选中的那个东西（模型或算法）
+      let algorithmInfo = null; // 对应的算法信息（包含 single/multi 类型）
+
+      // ============ A. 如果是注释任务 (在 trainedModels 里找) ============
+      if (this.activeTask === 'annotation') {
+        targetEntity = this.trainedModels.find(m => m.modelName === name);
+        
+        if (targetEntity) {
+          // 【核心修复点 1】兼容 algorithmId 和 algorithm_id
+          const targetAlgoId = targetEntity.algorithmId || targetEntity.algorithm_id;
+
+          // 【核心修复点 2】使用 String() 转换，防止数字和字符串不匹配
+          algorithmInfo = this.models.find(a => 
+            String(a.algorithmId) === String(targetAlgoId)
+          );
+          
+          if (!algorithmInfo) {
+            console.error(`找不到 ID 为 ${targetAlgoId} 的算法信息，请检查数据库关联`);
+          } else {
+            console.log("成功关联算法类型:", algorithmInfo.algorithmType);
+          }
+
+          // 【核心修复点 3】合并对象
+          this.selectedModel = {
+            ...targetEntity,  // 先放模型信息
+            ...algorithmInfo, // 后放算法信息 (确保 algorithmType 不会被覆盖)
+            // 如果模型也有 algorithmType 且为空，可能会覆盖算法的，所以要把算法的放在后面或者显式指定
+            algorithmType: algorithmInfo ? algorithmInfo.algorithmType : 'single', 
+            isTrainedInstance: true 
+          };
+        }
+      } 
+      // ============ B. 如果是训练/降噪任务 (在 models 算法里找) ============
+      else {
+        targetEntity = this.models.find(m => m.algorithmName === name);
+        if (targetEntity) {
+          algorithmInfo = targetEntity;
+          this.selectedModel = targetEntity; 
+        }
+      }
+
+      // ============ C. 通用处理 (解析参数 & 加载图片) ============
+      if (this.selectedModel && algorithmInfo) {
+        const paramObj = {};
+
+        // 1. 解析参数
+        let paramSource = "";
+        if (this.activeTask === 'annotation') {
+           // 优先用模型自带参数，没有则用算法默认参数
+           paramSource = this.selectedModel.parameter || algorithmInfo.defaultParameters || "";
+           // 注释任务参数通常是 key:value;key:value (分号)
+           // 但如果回退到 defaultParameters 可能是逗号，这里做个简单兼容
+           const separator = paramSource.includes(';') ? ';' : ',';
+           
+           if (paramSource) {
+             paramSource.split(separator).forEach(p => {
+               const [k, v] = p.split(':');
+               if(k) paramObj[k.trim()] = isNaN(v) ? v.trim() : parseFloat(v);
+             });
+           }
+        } else {
+          // 训练任务：算法默认参数 (逗号)
+          paramSource = algorithmInfo.defaultParameters || "";
+          if (paramSource) {
+            paramSource.split(',').forEach(p => {
+              const [k, v] = p.split(':');
+              if(k) paramObj[k.trim()] = isNaN(v) ? v.trim() : parseFloat(v);
+            });
+          }
+        }
+
+        // 2. 加载图片
+        this.figure = "";
+        try {
+          const res = await axios.get(`/api/algorithm/getFigure?algorithmId=${algorithmInfo.algorithmId}`);
+          if (res.data.code === 200 && res.data.data) {
+            this.figure = `data:image/png;base64,${res.data.data}`;
+          }
+        } catch (error) {
+          console.error("加载图片失败", error);
+        }
+
+        // 3. 赋值
+        this.parameters = { model: name, ...paramObj };
+        this.parameterDefaults = paramObj;
       }
     },
-    async selectModel(algorithmName) {
-    // 1. 在列表中找到选中的模型元数据
-    const selectedModel = this.models.find(m => m.algorithmName === algorithmName);
-    this.selectedModel = selectedModel;
 
-    if (selectedModel) {
-      // 2. 解析参数字符串
-      const paramObj = {};
-      if (selectedModel.defaultParameters) {
-        selectedModel.defaultParameters.split(',').forEach(param => {
-          const [key, value] = param.split(':');
-          if (key && value) {
-            paramObj[key.trim()] = isNaN(value) ? value.trim() : parseFloat(value);
-          }
-        });
-      }
-      
-      // 3. 调用后端接口获取模型图片
-      this.figure = ""; // 先清空旧图
-      try {
-        const res = await axios.get(`/api/algorithm/getFigure?algorithmId=${selectedModel.algorithmId}`);
-        if (res.data.code === 200 && res.data.data) {
-          // 拼接 Base64 前缀
-          this.figure = `data:image/png;base64,${res.data.data}`;
-        } else {
-          console.warn("未找到模型图");
-          this.figure = "";
-        }
-      } catch (error) {
-        console.error("加载模型图片失败:", error);
-        this.figure = ""; 
-      }
 
-      // 4. 更新参数绑定
-      this.parameters = { model: algorithmName, ...paramObj };
-      this.parameterDefaults = paramObj;
-    }
-  },
-
-    async fetchTrainedModels() {
-    try {
-      const response = await axios.get('/api/model/findAllModels'); 
-      // 兼容 Result 包装类
-      if (response.data && Array.isArray(response.data.data)) {
-        this.trainedModels = response.data.data;
-      } else if (Array.isArray(response.data)) {
-        this.trainedModels = response.data;
-      }
-    } catch (error) {
-      console.error("Failed to fetch trained models:", error);
-    }
-  },
 
     handleResetClick() {
       this.tagFile = [];
@@ -381,7 +438,7 @@ export default {
 
       // 调用接口检查任务名称是否存在
       const response = await axios.post('/api/checkExistsTaskByTaskName?taskName=' + this.taskName);
-      if (response.data.code === 1) {
+      if (response.data.code === 200) {
         // 如果任务名称可用，继续上传文件
         this.UploadFiles();
       } else {
@@ -414,7 +471,7 @@ export default {
       const response = await axios.post('/api/insertTask', task);
       console.log(response);
 
-      if (response.data.code === 1) {
+      if (response.data.code === 200) {
         await axios.post('/api/insertFile', { taskName: this.taskName });
 
         const files = [
@@ -509,42 +566,78 @@ export default {
     }
   },
   computed: {
-
     filteredModels() {
-      return this.models.filter(model => {
-        if (this.activeTask === "annotation") {
-          return model.algorithmType === "single" || model.algorithmType === "multi";
-        }
-        if (this.activeTask === "training") {
-          return (model.algorithmType === "single" || model.algorithmType === "multi")
-        }
-        if (this.activeTask === "denoising") {
-          return model.algorithmType === "deno";
-        }
-        return false;
-      });
+      // 1. 注释任务：显示已训练的模型 (Trained Models)
+      if (this.activeTask === "annotation") {
+        return this.trainedModels.filter(m => {
+          // 需要找到该模型对应的算法，来判断是 single 还是 multi
+          const algo = this.models.find(a => a.algorithmId === m.algorithmId);
+          if (!algo) return false;
+          // 仅显示单模态或多模态
+          console.log(algo.algorithmType);
+          return algo.algorithmType === "single" || algo.algorithmType === "multi";
+        });
+      }
+
+      // 2. 训练任务：显示算法 (Algorithms)
+      if (this.activeTask === "training") {
+        return this.models.filter(model => 
+          model.algorithmType === "single" || model.algorithmType === "multi"
+        );
+      }
+
+      // 3. 降噪任务：显示算法 (Algorithms)
+      if (this.activeTask === "denoising") {
+        return this.models.filter(model => model.algorithmType === "deno");
+      }
+      
+      return [];
     },
     pretrainableModels() {
     if (!this.selectedModel) return [];
-    
-    // 逻辑：
-    // 1. 必须是已训练的模型实例 (trainedModels)
-    // 2. 该模型使用的算法 (algorithmId) 必须与当前选择的算法 (selectedModel.algorithmId) 一致
-    //    或者根据业务需求，只要是同类型的算法也可以
     return this.trainedModels.filter(m => {
       // 假设要求同一种算法训练出来的模型才能作为预训练模型
       return m.algorithmId === this.selectedModel.algorithmId && !!m.pretrainModelPath;
     });
-  }
+  },
+  currentAlgoType() {
+      return this.selectedModel?.algorithmType || '';
+    },
+
+    // 【新增 2】是否显示 ATAC 上传框
+    // 逻辑：只有当算法类型是 'multi' 且 任务是 'training' 或 'annotation' 时显示
+    showATACSlot() {
+      return this.currentAlgoType === 'multi' && (this.activeTask === 'training' || this.activeTask === 'annotation');
+    },
+
+    // 【新增 3】是否显示 Tag 上传框
+    // 逻辑：只有 'training' 任务显示
+    showTagSlot() {
+      return this.activeTask === 'training';
+    },
+
+    // 【新增 4】动态计算列宽 (总宽 24)
+    // 根据显示的框数量，自动平分宽度
+    uploadColSpan() {
+      let count = 1; // scRNA (Slot 1) 总是显示
+      if (this.showATACSlot) count++;
+      if (this.showTagSlot) count++;
+
+      // 移动端(xs)总是占满24，平板/桌面端平分
+      return 24 / count;
+    }
   },
   watch: {
-    activeTask() {
-      // 检查当前选中的 model 是否仍然在 filteredModels 里
-      if (!this.filteredModels.some(model => model.algorithmName === this.parameters.model)) {
-        // 选中新的 filteredModels 的第一个模型
-        this.parameters.model = this.filteredModels.length > 0 ? this.filteredModels[0].algorithmName : null;
-        this.selectModel(this.parameters.model)
-      }
+     activeTask() {
+      // 切换任务时，filteredModels 会自动更新
+      // 我们只需要重新触发默认选中
+      this.parameters.model = ''; // 先清空
+      this.selectedModel = null;
+      
+      // 使用 $nextTick 确保计算属性更新后再选
+      this.$nextTick(() => {
+          this.setDefaultSelection();
+      });
     }
   }
 };

@@ -26,7 +26,6 @@ public class ModelServiceImpl implements IModelService {
 
     @Override
     public void addModel(Model model) {
-        System.out.println(model.getModelId());
         modelMapper.addModel(model);
     }
 
@@ -58,11 +57,6 @@ public class ModelServiceImpl implements IModelService {
     @Override
     public List<Model> findModelsByUserID(long userId) {
         return modelMapper.findModelsByUserID(userId);
-    }
-
-    @Override
-    public void addChildModel(Model model) {
-        modelMapper.addChildModel(model);
     }
 
     @Override
