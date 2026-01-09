@@ -94,7 +94,7 @@ CREATE TABLE `task`(
     `status` TINYINT DEFAULT 0                      NOT NULL COMMENT '状态',
     `details` TEXT                                           COMMENT '详情',
     `uploader_id` INT                               NOT NULL COMMENT '上传者ID',
-    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型',
+    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
     `parameters` TEXT                                        COMMENT '任务参数',
     `algorithm_id` INT                              NOT NULL COMMENT '算法ID（训练时）/模型ID（预测时）',
     `re_pretrain` bool                                       COMMENT '重新预训练',
