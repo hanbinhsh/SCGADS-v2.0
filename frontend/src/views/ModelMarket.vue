@@ -71,10 +71,13 @@
         <el-row :gutter="20" class="models-grid">
           <el-col :xs="24" :sm="12" :md="8" :lg="6" :xl="6" v-for="model in filteredModels" :key="model.modelId" class="model-col">
             <el-card class="model-card animate__animated animate__fadeIn" :body-style="{ padding: '0px' }">
-              <div class="model-image-container">
-                <!-- 假设后端 DTO 依然返回 figureByte，或者需要根据 algorithmId 获取图片 -->
-                <img v-if="model.figureByte" :src="`data:image/png;base64,${model.figureByte}`" class="model-image" alt="Model Figure" />
-                <div v-else class="no-image">No Image</div>
+              <div class="model-image-container" @click="viewModelImage(model)" style="cursor: pointer;">
+                <img 
+                  :src="getFigureSrc(model.algorithmId)" 
+                  class="model-image" 
+                  alt="Model Figure" 
+                  loading="lazy"
+                />
               </div>
               <div class="model-info">
                 <h3>{{ model.modelName }}</h3>
@@ -135,7 +138,7 @@
       <!-- Footer -->
       <div class="footer animate__animated animate__fadeInUp">
         <div class="footer-button-row">
-          <el-input
+          <!-- <el-input
               v-model="searchQuery"
               :placeholder="$t('modelPage.SearchModels')"
               prefix-icon="Search"
@@ -143,7 +146,7 @@
               @clear="handleSearch"
               @input="handleSearch"
               class="search-input"
-            />&nbsp;&nbsp;&nbsp;
+            />&nbsp;&nbsp;&nbsp; -->
             <el-button type="primary" @click="goToUpload">
               <el-icon><Upload /></el-icon>
               {{ $t('modelPage.UploadModel') }}
@@ -154,9 +157,22 @@
   </div>
 
   <!-- Image Dialog -->
-  <el-dialog v-model="showModelImage" :title="selectedData.modelName" width="550px" align-center>
-    <div class="model-details-image">
-      <img :src="`data:image/png;base64,${selectedData.figureByte}`" alt="Model Figure" />
+  <el-dialog v-model="showModelImage" :title="selectedData.modelName" width="600px" align-center>
+    <div class="model-details-image" style="text-align: center; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+      
+      <!-- 如果图片加载失败或不存在 -->
+      <div v-if="figureCache[selectedData.algorithmId] === 'error'">
+        <el-empty description="No Image Available" />
+      </div>
+      
+      <!-- 正常显示图片 -->
+      <img 
+        v-else 
+        :src="getFigureSrc(selectedData.algorithmId)" 
+        alt="Model Figure" 
+        style="max-width: 100%; max-height: 500px; border-radius: 4px;" 
+      />
+      
     </div>
     <template #footer>
       <div class="dialog-footer">
@@ -299,6 +315,8 @@ export default {
         parsedParameters: []
       },
       
+      figureCache: {}, 
+
       windowWidth: window.innerWidth,
     };
   },
@@ -331,10 +349,11 @@ export default {
         this.models = modelsRes.data;
         this.algorithms = (algosRes.data.code === 200 || Array.isArray(algosRes.data)) 
                           ? (algosRes.data.data || algosRes.data) : [];
-        
+        console.log(this.algorithms);
         // 批量获取用户信息
         await this.fetchUserNamesForList();
-        
+
+        this.fetchAllFigures();
         this.filterModels();
         this.loading = false;
       } catch (error) {
@@ -436,7 +455,7 @@ export default {
 
     // ================= 用户相关 =================
     getCurrentUserId() {
-      const userStr = localStorage.getItem('user'); 
+      const userStr = sessionStorage.getItem('userData');
       return userStr ? JSON.parse(userStr).userId : null;
     },
     isUserModel(model) {
@@ -527,6 +546,57 @@ export default {
       }
       this.showDeleteDialog = false;
       this.showEditDialog = false;
+    },
+
+    async fetchFigure(algorithmId) {
+      if (!algorithmId || this.figureCache[algorithmId]) return;
+
+      try {
+        // 使用 params 传递 @RequestParam 参数
+        const res = await axios.get('/api/algorithm/getFigure', {
+            params: { algorithmId: algorithmId }
+        });
+        
+        // 检查 Result.success()
+        if (res.data.code === 1 || res.data.code === 200) {
+          // 存入缓存 (后端返回的是纯 Base64 字符串)
+          this.figureCache[algorithmId] = res.data.data;
+        } else {
+          // 图片未找到或其他错误，标记一下避免重复请求
+          this.figureCache[algorithmId] = 'error';
+        }
+      } catch (error) {
+        console.error(`Failed to fetch figure for algo ${algorithmId}`, error);
+        this.figureCache[algorithmId] = 'error'; 
+      }
+    },
+
+    // 2. 批量加载 (在 fetchModels 结束后调用)
+    fetchAllFigures() {
+      const algoIds = [...new Set(this.models.map(m => m.algorithmId))];
+      algoIds.forEach(id => this.fetchFigure(id));
+    },
+
+    // 3. 获取图片 URL (用于 :src)
+    getFigureSrc(algorithmId) {
+      const imgData = this.figureCache[algorithmId];
+      if (!imgData || imgData === 'error') {
+        // 返回一个默认占位图，或者空字符串
+        return 'https://cube.elemecdn.com/e/fd/0fc7d20532fdaf769a25683617711png.png';
+      }
+      return `data:image/png;base64,${imgData}`;
+    },
+
+    // 4. 点击查看大图
+    viewModelImage(model) {
+      this.selectedData = { ...model };
+      
+      // 如果还没加载图片，尝试加载一次
+      if (!this.figureCache[model.algorithmId]) {
+          this.fetchFigure(model.algorithmId);
+      }
+      
+      this.showModelImage = true;
     },
 
     // ================= 视图操作 =================
