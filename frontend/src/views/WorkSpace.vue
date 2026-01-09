@@ -460,12 +460,12 @@
   </el-dialog>
 
   <!-- 1. 模型编辑对话框 -->
-    <el-dialog v-model="modelEditDialogVisible" :title="$t('Edit') + ' Model'" width="650px" align-center>
+    <el-dialog v-model="modelEditDialogVisible" :title="$t('Edit') + ' ' + $t('Model')" width="650px" align-center>
       <el-form :model="modelEditing" label-width="160px" label-position="left">
         <el-form-item :label="$t('database.models.model_name')" required>
           <el-input v-model="modelEditing.modelName"></el-input>
         </el-form-item>
-        <el-form-item label="Algorithm" required>
+        <el-form-item :label="$t('database.models.algorithm_name')" required>
           <el-select v-model="modelEditing.algorithmId" placeholder="Select Algorithm" style="width: 100%">
             <el-option v-for="item in algorithmList" :key="item.algorithmId" :label="item.algorithmName" :value="item.algorithmId" />
           </el-select>
@@ -484,7 +484,7 @@
         </el-form-item>
         
         <!-- 参数列表 -->
-        <el-form-item label="Parameters">
+        <el-form-item :label="$t('ModelManage.Parameters')">
           <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters available.</div>
           <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
             <el-input v-model="param.key" disabled style="width: 45%;" placeholder="Key"></el-input>
@@ -510,7 +510,7 @@
       <el-descriptions :column="1" border>
         <!-- 其他字段保持不变 ... -->
         <el-descriptions-item :label="$t('database.models.model_name')">{{ selectedModelData.modelName }}</el-descriptions-item>
-        <el-descriptions-item label="Algorithm">{{ getAlgorithmName(selectedModelData.algorithmId) }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.algorithm_name')">{{ getAlgorithmName(selectedModelData.algorithmId) }}</el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.pretrain_model')">
           <el-tag :type="selectedModelData.pretrainModel ? 'success' : 'info'">{{ selectedModelData.pretrainModel ? 'Yes' : 'No' }}</el-tag>
         </el-descriptions-item>
@@ -537,12 +537,12 @@
     </el-dialog>
 
     <!-- 3. 模型删除确认对话框 -->
-    <el-dialog v-model="modelDeleteDialogVisible" title="Warning" width="500" align-center>
-      <span>Model <strong style="color: #e74c3c;">{{ selectedModelData.modelName }}</strong> will be deleted</span>
+    <el-dialog v-model="modelDeleteDialogVisible" :title="$t('Warning')" width="500" align-center>
+      <span> {{ $t('Model') }} <strong style="color: #e74c3c;">{{ selectedModelData.modelName }}</strong> {{ $t('willbedeleted') }}</span>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="modelDeleteDialogVisible = false">Cancel</el-button>
-          <el-button type="danger" @click="confirmModelDelete" :loading="modelSubmitting">Confirm</el-button>
+          <el-button @click="modelDeleteDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="danger" @click="confirmModelDelete" :loading="modelSubmitting">{{ $t('Confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
