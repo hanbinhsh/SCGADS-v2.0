@@ -73,4 +73,25 @@ public class ModelController {
         return Result.success();
     }
 
+    @RequestMapping("/findModelsByUserId")
+    public Result<List<Model>> findModelsByUserId(@RequestParam("userId") Long userId) {
+        try {
+            // 调用新的 Service 方法
+            List<Model> models = modelService.findModelsWithDetails(userId);
+            return Result.success(models);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error("查询失败: " + e.getMessage());
+        }
+    }
+
+    @RequestMapping("/updateModelRemark")
+    public Result updateModelRemark(@RequestParam("modelId") Long modelId,
+                                    @RequestParam("remark") String remark) {
+        Model model = new Model();
+        model.setModelId(modelId);
+        model.setParameter(remark);
+        modelService.updateModelRemark(model);
+        return Result.success();
+    }
 }
