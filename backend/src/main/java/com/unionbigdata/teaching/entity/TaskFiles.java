@@ -4,10 +4,10 @@ package com.unionbigdata.teaching.entity;
 public class TaskFiles {
 
   private long fileId;
-  private long taskId;
-  private String fileKey;
-  private String filePath;
-  private String originalName;
+  private String scRnaSeqFile;
+  private String scAtacSeqFile;
+  private String tagFile;
+  private String taskName;
 
 
   public long getFileId() {
@@ -19,39 +19,39 @@ public class TaskFiles {
   }
 
 
-  public long getTaskId() {
-    return taskId;
+  public String getScRnaSeqFile() {
+    return scRnaSeqFile;
   }
 
-  public void setTaskId(long taskId) {
-    this.taskId = taskId;
-  }
-
-
-  public String getFileKey() {
-    return fileKey;
-  }
-
-  public void setFileKey(String fileKey) {
-    this.fileKey = fileKey;
+  public void setScRnaSeqFile(String scRnaSeqFile) {
+    this.scRnaSeqFile = scRnaSeqFile;
   }
 
 
-  public String getFilePath() {
-    return filePath;
+  public String getScAtacSeqFile() {
+    return scAtacSeqFile;
   }
 
-  public void setFilePath(String filePath) {
-    this.filePath = filePath;
+  public void setScAtacSeqFile(String scAtacSeqFile) {
+    this.scAtacSeqFile = scAtacSeqFile;
   }
 
 
-  public String getOriginalName() {
-    return originalName;
+  public String getTagFile() {
+    return tagFile;
   }
 
-  public void setOriginalName(String originalName) {
-    this.originalName = originalName;
+  public void setTagFile(String tagFile) {
+    this.tagFile = tagFile;
+  }
+
+
+  public String getTaskName() {
+    return taskName;
+  }
+
+  public void setTaskName(String taskName) {
+    this.taskName = taskName;
   }
 
 }
