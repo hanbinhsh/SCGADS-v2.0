@@ -515,7 +515,7 @@ export default {
       formData.append('figurePath', this.selectedData.figurePath);
       formData.append('defaultParameters', paramStr);
       formData.append('remark', this.selectedData.remark);
-      formData.append('pretrainModel', this.selectedData.pretrainModel);
+      formData.append('pretrainModel', this.selectedData.pretrainModel ? 1 : 0);
       
       const res = await axios.post('/api/algorithm/update', formData);
       if(res.data.code === 1 || res.data.code === 200) {

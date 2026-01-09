@@ -61,8 +61,8 @@
               <el-row :gutter="20" id="upload-row">
                 <el-col 
                   :xs="24" 
-                  :sm="(activeTask === 'denoising' || (selectedModel.modelType !== 'multi' && activeTask === 'annotation')) ? 24 : 12" 
-                  :md="(activeTask === 'denoising' || (selectedModel.modelType !== 'multi' && activeTask === 'annotation')) ? 24 : activeTask === 'training' ? (selectedModel.modelType !== 'multi'? 12:8) : 12"
+                  :sm="(activeTask === 'denoising' || (selectedModel?.algorithmType !== 'multi' && activeTask === 'annotation')) ? 24 : 12" 
+                  :md="(activeTask === 'denoising' || (selectedModel?.algorithmType !== 'multi' && activeTask === 'annotation')) ? 24 : activeTask === 'training' ? (selectedModel?.algorithmType !== 'multi'? 12:8) : 12"
                 >
                   <el-upload v-model:file-list="scRNASeqFile" class="upload" drag action="" :limit="1" :auto-upload="false">
                     <el-icon class="el-icon--upload">
@@ -70,7 +70,7 @@
                     </el-icon>
                     <div class="el-upload__text">{{ $t('uploadPage.Dropfilehereor') }}<em>{{ $t('uploadPage.clicktoupload') }}</em></div>
                     <template #tip>
-                      <div class="el-upload__tip" v-if="(activeTask === 'training' || activeTask === 'annotation') && selectedModel.modelType === 'multi'">
+                      <div class="el-upload__tip" v-if="(activeTask === 'training' || activeTask === 'annotation') && selectedModel.algorithmType === 'multi'">
                         {{ $t('uploadPage.Upload') }} scRNA-seq {{ $t('uploadPage.file') }} (.h5/.h5ad/.npy)
                       </div>
                       <div class="el-upload__tip" v-else>
@@ -84,7 +84,7 @@
                   :xs="24" 
                   :sm="activeTask === 'training' ? 12 : 12" 
                   :md="activeTask === 'training' ? 8 : 12" 
-                  v-if="selectedModel.modelType === 'multi' && (activeTask === 'training' || activeTask === 'annotation')"
+                  v-if="selectedModel.algorithmType === 'multi' && (activeTask === 'training' || activeTask === 'annotation')"
                 >
                   <el-upload v-model:file-list="scATACSeqFile" class="upload" drag action="" :limit="1" :auto-upload="false">
                     <el-icon class="el-icon--upload">
@@ -100,7 +100,7 @@
                 <el-col 
                   :xs="24" 
                   :sm="12" 
-                  :md="selectedModel.modelType !== 'multi'? 12 : 8" 
+                  :md="selectedModel.algorithmType !== 'multi'? 12 : 8" 
                   v-if="activeTask === 'training'"
                 >
                   <el-upload v-model:file-list="tagFile" class="upload" drag action="" :limit="1" :auto-upload="false">
@@ -128,7 +128,7 @@
                 <!-- 模型选择 -->
                 <el-form-item :label="$t('uploadPage.ModelSelect')">
                   <el-select v-model="parameters.model" @change="selectModel(parameters.model)" placeholder="Select Model" class="full-width">
-                    <el-option v-for="model in filteredModels" :key="model.modelName" :label="model.modelName" :value="model.modelName" />
+                    <el-option v-for="model in filteredModels" :key="model.algorithmName" :label="model.algorithmName" :value="model.algorithmName" />
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="$t('database.models.remark')">
@@ -215,7 +215,7 @@ export default {
       taskName: "", // 存储任务名称
       models: [],  // 存储数据库中的模型数据
       figure: '', // 选中的模型图片
-      parameters: [], // 选中的模型参数
+      parameters: {}, // 选中的模型参数
       parameterDefaults: {}, // 默认参数
       selectedModel: '',
       loading:false,
@@ -232,35 +232,57 @@ export default {
     async fetchModels() {
       try {
         this.loading = true;
-        const response = await axios.get('/api/models/findAllModels'); // 调用后端API
-        this.models = response.data;
-        this.models.sort((a, b) => a.modelId - b.modelId);
+        const response = await axios.get('/api/algorithm/findAll'); // 调用后端API
+        this.models = response.data.data;
+        this.models.sort((a, b) => a.algorithmId - b.algorithmId);
 
         // 设置默认选中的模型
         if (this.models.length > 0) {
-          this.selectModel(this.models[0].modelName);
+          this.selectModel(this.models[0].algorithmName);
         }
         this.loading = false;
       } catch (error) {
         console.error("Failed to fetch models:", error);
       }
     },
-    async selectModel(modelName) {
-      const selectedModel = this.models.find(m => m.modelName === modelName);
-      this.selectedModel = selectedModel;
-      if (selectedModel) {
-        // 解析 defaultParameters 字符串
-        const paramObj = {};
+    async selectModel(algorithmName) {
+    // 1. 在列表中找到选中的模型元数据
+    const selectedModel = this.models.find(m => m.algorithmName === algorithmName);
+    this.selectedModel = selectedModel;
+
+    if (selectedModel) {
+      // 2. 解析参数字符串
+      const paramObj = {};
+      if (selectedModel.defaultParameters) {
         selectedModel.defaultParameters.split(',').forEach(param => {
           const [key, value] = param.split(':');
-          paramObj[key.trim()] = isNaN(value) ? value.trim() : parseFloat(value);
+          if (key && value) {
+            paramObj[key.trim()] = isNaN(value) ? value.trim() : parseFloat(value);
+          }
         });
-        const base64Image = `data:image/png;base64,${selectedModel.figureByte}`;  // 这里假设返回的是base64编码的图像字节流
-        this.figure = base64Image;
-        this.parameters = { model: modelName, ...paramObj };
-        this.parameterDefaults = paramObj;
       }
-    },
+
+      // 3. 调用后端接口获取模型图片
+      this.figure = ""; // 先清空旧图
+      try {
+        const res = await axios.get(`/api/algorithm/getFigure?algorithmId=${selectedModel.algorithmId}`);
+        if (res.data.code === 200 && res.data.data) {
+          // 拼接 Base64 前缀
+          this.figure = `data:image/png;base64,${res.data.data}`;
+        } else {
+          console.warn("未找到模型图");
+          this.figure = "";
+        }
+      } catch (error) {
+        console.error("加载模型图片失败:", error);
+        this.figure = ""; 
+      }
+
+      // 4. 更新参数绑定
+      this.parameters = { model: algorithmName, ...paramObj };
+      this.parameterDefaults = paramObj;
+    }
+  },
     handleResetClick() {
       this.tagFile = [];
       this.scATACSeqFile = [];
@@ -289,22 +311,22 @@ export default {
       let errorMessage = '';
 
       if (this.activeTask === 'annotation') {
-        if (this.selectedModel.modelType === 'single') {
+        if (this.selectedModel.algorithmType === 'single') {
           requiresScRNASeq = true;// 此处不检查是rna或者atac文件
           isValid = (this.scRNASeqFile.length > 0);
           errorMessage = 'For single-modality annotation, please upload either sc-RNAseq File or sc-ATACseq File.';
-        } else if (this.selectedModel.modelType === 'multi') {
+        } else if (this.selectedModel.algorithmType === 'multi') {
           requiresScRNASeq = true; requiresScATACSeq = true;
           isValid = (this.scRNASeqFile.length > 0 && this.scATACSeqFile.length > 0);
           errorMessage = 'For multi-modality annotation, please upload both sc-RNAseq File and sc-ATACseq File.';
         }
       } 
       else if (this.activeTask === 'training') {
-        if (this.selectedModel.modelType === 'single') {
+        if (this.selectedModel.algorithmType === 'single') {
           requiresScRNASeq = true; requiresTagFile = true;
           isValid = (this.scRNASeqFile.length > 0) && this.tagFile.length > 0;
           errorMessage = 'For single-modality training, please upload sc-RNAseq File or sc-ATACseq File and Tag File.';
-        } else if (this.selectedModel.modelType === 'multi') {
+        } else if (this.selectedModel.algorithmType === 'multi') {
           requiresScRNASeq = true; requiresScATACSeq = true; requiresTagFile = true;
           isValid = (this.scRNASeqFile.length > 0 && this.scATACSeqFile.length > 0) && this.tagFile.length > 0;
           errorMessage = 'For multi-modality training, please upload sc-RNAseq File, sc-ATACseq File, and Tag File.';
@@ -362,9 +384,9 @@ export default {
         taskName: this.taskName,
         details : '',
         uploaderId : userId,
-        type : this.activeTask + ':' +this.selectedModel.modelType,
+        type : this.activeTask + ':' +this.selectedModel.algorithmType,
         parameters : paramString,
-        modelId : this.selectedModel.modelId,
+        algorithmId : this.selectedModel.algorithmId,
         rePretrain: this.pretrain
       }
       const response = await axios.post('/api/insertTask', task);
@@ -468,13 +490,13 @@ export default {
     filteredModels() {
       return this.models.filter(model => {
         if (this.activeTask === "annotation") {
-          return model.modelType === "single" || model.modelType === "multi";
+          return model.algorithmType === "single" || model.algorithmType === "multi";
         }
         if (this.activeTask === "training") {
-          return (model.modelType === "single" || model.modelType === "multi") && model.baseModel==0;
+          return (model.algorithmType === "single" || model.algorithmType === "multi") && model.baseModel==0;
         }
         if (this.activeTask === "denoising") {
-          return model.modelType === "deno";
+          return model.algorithmType === "deno";
         }
         return false;
       });
@@ -483,9 +505,9 @@ export default {
   watch: {
     activeTask() {
       // 检查当前选中的 model 是否仍然在 filteredModels 里
-      if (!this.filteredModels.some(model => model.modelName === this.parameters.model)) {
+      if (!this.filteredModels.some(model => model.algorithmName === this.parameters.model)) {
         // 选中新的 filteredModels 的第一个模型
-        this.parameters.model = this.filteredModels.length > 0 ? this.filteredModels[0].modelName : null;
+        this.parameters.model = this.filteredModels.length > 0 ? this.filteredModels[0].algorithmName : null;
         this.selectModel(this.parameters.model)
       }
     }
