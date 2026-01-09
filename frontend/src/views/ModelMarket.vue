@@ -402,7 +402,7 @@ export default {
     async fetchModels() {
       try {
         this.loading = true;
-        const response = await axios.get('/api/models/findAllModels');
+        const response = await axios.get('/api/model/findAllModels');
         this.models = response.data;
         this.filterModels();
         this.loading = false;
