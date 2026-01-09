@@ -146,6 +146,11 @@
                 <el-form-item :label="$t('uploadPage.RePretrain')" v-if="selectedModel?.pretrainModel == true&&activeTask == 'training'">
                   <el-switch v-model="pretrain" style="margin-left: auto;"></el-switch>
                 </el-form-item>
+                <el-form-item :label="$t('uploadPage.PretrainModel')" v-if="selectedModel?.pretrainModel == true&&activeTask == 'training'&&pretrain == false">
+                  <el-select v-model="parameters.pretrainModel" placeholder="Select Model" class="full-width">
+                    <el-option v-for="model in filteredModels" :key="model.algorithmName" :label="model.algorithmName" :value="model.algorithmName" />
+                  </el-select>
+                </el-form-item>
                 <el-form-item v-for="(value, key) in parameterDefaults" :key="key" :label="key">
                   <el-input v-model.number="parameters[key]" :placeholder="value.toString()" class="full-width" />
                 </el-form-item>
