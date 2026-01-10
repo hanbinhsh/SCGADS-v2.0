@@ -111,7 +111,8 @@ const zh =  {
   ModelManage: {
     Figure: "模型图",
     Parameters: "参数",
-    AddModel: "添加模型"
+    AddModel: "添加模型",
+    NoBaseModel: "重新预训练",
   },
   AlgorithmManage: {
     AddAlgorithm: "添加算法",
@@ -247,8 +248,8 @@ const zh =  {
       user_name: "上传者",
       company_name: "公司",
       created_time: "上传时间",
-      pretrain_model: "预训练模型",
-      base_model: "基础模型",
+      pretrain_model: "预训练算法",
+      base_model: "预训练模型",
       pretrain_model_path: "预训练模型路径",
       algorithm_name: "算法名称",
     },

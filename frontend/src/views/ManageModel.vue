@@ -16,7 +16,7 @@
         <el-table-column type="selection" width="55"></el-table-column>
         <el-table-column prop="modelName" :label="$t('database.models.model_name')" sortable min-width="140"></el-table-column>
         
-        <el-table-column label="Algorithm" sortable min-width="140">
+        <el-table-column :label="$t('Algorithm')" sortable min-width="140">
           <template #default="{ row }">
              {{ getAlgorithmName(row.algorithmId) }}
           </template>
@@ -64,11 +64,10 @@
       </el-pagination>
     </el-main>
 
-    <!-- ================= 底部按钮行 (已移至右侧) ================= -->
+    <!-- ================= 底部按钮行 ================= -->
     <div class="footer">
       <div class="footer-button-row">
         <el-button type="success" @click="fetchListData" :loading="loading">{{ $t('Refresh') }}</el-button>
-        <!-- 添加按钮已删除 -->
         <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">{{ $t('BatchDelete') }}</el-button>
       </div>
     </div>
@@ -318,6 +317,7 @@ export default {
       return algo ? algo.algorithmName : (id || 'Unknown');
     },
     getBaseModelName(id) {
+      if (id === -1) return this.$t('ModelManage.NoBaseModel');
       if (!id || id === 0) return 'None';
       const m = this.listData.find(m => m.modelId === id);
       return m ? m.modelName : 'Unknown';
