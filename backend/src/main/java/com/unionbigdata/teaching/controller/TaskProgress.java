@@ -41,16 +41,8 @@ public class TaskProgress {
         // 获取任务
         ITaskService taskServer = SpringUtils.getBean(ITaskService.class);
         Task task = taskServer.findTaskByTaskName(taskName);
-        // 获取任务所选训练模型 (预测任务)
+        // 获取任务所选训练模型
         IModelService ModelServer = SpringUtils.getBean(IModelService.class);
-        Model model = ModelServer.getModelById(task.getAlgorithmId());
-        // 获取所选预训练模型 (预测任务)
-        Model PretrainModel;
-        if(model.getBaseModel() == -1){ // 如果模型选择了重新预训练，即base_model不为-1
-            PretrainModel = model;
-        }else{ // 未选择重新预训练, 预训练模型应为base_model, 这里task.getPretrainModelId()的字段应该没有使用
-            PretrainModel = ModelServer.getModelById(model.getBaseModel()); // 选中的预训练模型ID
-        }
         // 获取任务算法
         IAlgorithmService AlgorithmServer = SpringUtils.getBean(IAlgorithmService.class);
         Algorithm algorithm = AlgorithmServer.selectAlgorithmById(task.getAlgorithmId());
@@ -76,7 +68,7 @@ public class TaskProgress {
         String outputPath = getResultLocation(userName, taskName);
 
         // 解密数据 TODO 如果开启了无需加密
-        if(!atacPath.isEmpty())
+        if(files.getScAtacSeqFile() != null)
             decryptFile(atacPathBD, atacPath);
         decryptFile(rnaPathBD , rnaPath);
 
@@ -97,9 +89,16 @@ public class TaskProgress {
 
 
         if(task.getType().split(":")[0].equals("annotation")){ // 注释任务
+            Model model = ModelServer.getModelById(task.getModelId());
             /// 注意只有有预训练的算法才会存在预训练模型
             // 读取选择的预训练模型
             if(algorithm.getPretrainModel() == 1){ // 是预训练算法
+                Model PretrainModel;
+                if(model.getBaseModel() == -1){ // 如果模型选择了重新预训练，即base_model不为-1
+                    PretrainModel = model;
+                }else{ // 未选择重新预训练, 预训练模型应为model.getBaseModel()而非task.getPretrainModelId()
+                    PretrainModel = ModelServer.getModelById(model.getBaseModel()); // 选中的预训练模型ID
+                }
                 // 从选择的预训练模型找到预训练模型路径
                 pretrainPath =  PretrainModel.getPretrainModelPath();
             }
@@ -115,6 +114,7 @@ public class TaskProgress {
             /// 无需格外处理
             // 不重新预训练，读取用户选择的预训练模型
             if(algorithm.getPretrainModel() == 1 && !task.isRePretrain()){
+                Model PretrainModel = ModelServer.getModelById(task.getPretrainModelId());
                 pretrainPath =  PretrainModel.getPretrainModelPath();
                 pretrainModelId = PretrainModel.getModelId();
             }
@@ -128,38 +128,6 @@ public class TaskProgress {
         } else { // 降噪
             // TODO 降噪
         }
-
-//        String modelName = "";
-//        if(model != null){
-//            modelName = model.getModelName();
-//            if(model.getBaseModel()!=0){ // 有父模型则说明是用户训练的模型，使用保存的完整路径
-//                modelName = ModelServer.getModelById(model.getBaseModel()).getModelName();
-//            }
-//        }
-
-//        // 需要判断是否有父模型来确定调用的模型地址等信息
-//        if(model != null && model.getBaseModel()!=0){ // 有父模型则说明是用户训练的模型，使用保存的完整路径
-//            checkpointPath = model.getModelPath();
-//            pretrainPath   = model.getPretrainModelPath();
-//        }
-
-//        if(task.getType().split(":")[0].equals("annotation")){ // 注释任务
-//            // 无标签，改用模型内置标签映射
-//            labelPath = pythonScriptPath + model.getExtractLabels();
-//            if(model.getBaseModel()!=0){ // 有父模型则说明是用户训练的模型，使用保存的完整路径
-//                labelPath = model.getExtractLabels();
-//            }
-//            scriptPath = pythonScriptPath + algorithm.getPredictFilePath();
-//        } else if (task.getType().split(":")[0].equals("training")) { // 训练
-//            // 有标签使用标签训练
-//            // 需要解密标签 TODO 如果开启了无需加密
-//            String labelPathBD  = getUploadLocation() + files.getTagFile();
-//            labelPath = getUploadLocation() + "temp/" + files.getTagFile();
-//            decryptFile(labelPathBD , labelPath);
-//            scriptPath = pythonScriptPath + algorithm.getTrainFilePath();
-//        } else { // 降噪
-//
-//        }
 
         List<String> command = buildCommand(scriptPath, atacPath, rnaPath, labelPath,
                                             checkpointPath, outputPath, userName, taskName, userId,

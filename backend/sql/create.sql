@@ -96,10 +96,10 @@ CREATE TABLE `task`(
     `uploader_id` INT                               NOT NULL COMMENT '上传者ID',
     `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
     `parameters` TEXT                                        COMMENT '任务参数',
-    `algorithm_id` INT                              NOT NULL COMMENT '算法ID（训练时）/模型ID（预测时）',
+    `algorithm_id` INT                              NOT NULL COMMENT '算法ID',
     `re_pretrain` bool                                       COMMENT '重新预训练',
-	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）（未使用？）', 
-    `model_id` INT                                    		 COMMENT '训练模型ID（未使用？）',
+	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）（训练时有效）', 
+    `model_id` INT                                    		 COMMENT '训练模型ID（预测时有效，否则为0）',
     FOREIGN KEY (`uploader_id`) REFERENCES `sys_user`(`user_id`),
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`)
 );
@@ -188,5 +188,33 @@ BEGIN
     DELETE FROM `task_files` WHERE task_id = OLD.task_id;
 END;
 $$
+
+CREATE TRIGGER `trg_sync_algo_company` 
+AFTER UPDATE ON `sys_user` FOR EACH ROW
+BEGIN
+    -- 声明变量存储公司名
+    DECLARE new_company_name VARCHAR(255);
+
+    -- 只有当 company_id 发生变化时才执行逻辑
+    IF (NEW.company_id <=> OLD.company_id) = 0 THEN
+        
+        -- 1. 查询新的公司名称
+        -- 注意：如果 company_id 被清空(NULL)，则公司名也设为 NULL 或空字符串
+        IF NEW.company_id IS NOT NULL THEN
+            SELECT company_name INTO new_company_name 
+            FROM company 
+            WHERE company_id = NEW.company_id;
+        ELSE
+            SET new_company_name = NULL;
+        END IF;
+
+        -- 2. 更新 algorithm 表
+        -- 条件：user_name 匹配当前更新的用户
+        UPDATE algorithm 
+        SET company_name = new_company_name 
+        WHERE user_name = NEW.user_name;
+        
+    END IF;
+END$$
 
 DELIMITER ;
