@@ -280,6 +280,9 @@
         <el-descriptions-item :label="$t('database.models.model_name')">
           {{ selectedTask.model_name }}
         </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.algorithm_name')">
+          {{ selectedTask.algorithm_name }}
+        </el-descriptions-item>
 
         <el-descriptions-item :label="$t('database.task.parameters')">
           <el-scrollbar max-height="150px">
