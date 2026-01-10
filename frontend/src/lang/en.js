@@ -182,6 +182,7 @@ const en = {
     Resultswillbeshownhere: "Results will be shown here.",
     RePretrain: "Re-Pretrain",
     PretrainModel: "Pretrain Model",
+    Taskcreatedsuccessfully: "Task created successfully",
   },
   status: {
     Pending: "Pending",
