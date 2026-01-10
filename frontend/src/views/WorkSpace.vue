@@ -148,7 +148,7 @@
                 @sort-change="handleSortChange" v-loading="loading">
                 <!-- 多选框 -->
                 <el-table-column type="selection" width="55"></el-table-column>
-                <el-table-column prop="task_name" :label="$t('database.task.task_name')" sortable>
+                <el-table-column width="200" prop="task_name" :label="$t('database.task.task_name')" sortable>
                   <template #default="{ row }">
                     <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
                     {{ row.task_name }}
@@ -164,9 +164,14 @@
                         (row.type?.split(':')[0] || "") === "denoising" ? "" : $t('taskType.Unknown') }}
                   </template>
                 </el-table-column>
-                <el-table-column prop="model_name" :label="$t('database.models.model_name')" sortable>
+                <el-table-column width=200 prop="model_name" :label="$t('database.models.model_name')" sortable>
                   <template #default="{ row }">
-                    {{ row.model_name ?? "Unknown" }}
+                    {{ row.model_name ?? "None" }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="algorithm_name" :label="$t('database.models.algorithm_name')" sortable>
+                  <template #default="{ row }">
+                    {{ row.algorithm_name ?? "None" }}
                   </template>
                 </el-table-column>
                 <el-table-column prop="start_time" :label="$t('database.task.start_time')" sortable>
@@ -274,6 +279,9 @@
 
         <el-descriptions-item :label="$t('database.models.model_name')">
           {{ selectedTask.model_name }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('database.models.algorithm_name')">
+          {{ selectedTask.algorithm_name }}
         </el-descriptions-item>
 
         <el-descriptions-item :label="$t('database.task.parameters')">

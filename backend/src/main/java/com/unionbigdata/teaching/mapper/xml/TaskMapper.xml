@@ -28,19 +28,30 @@
     <delete id="deleteTasksByTaskName">
         delete task from task where task_name = #{taskName}
     </delete>
+<!--    <select id="findTasksByUserId" resultType="java.util.Map">-->
+<!--        SELECT-->
+<!--            t.*,-->
+<!--            a.algorithm_name,-->
+<!--            m.model_name-->
+<!--        FROM task t-->
+<!--        LEFT JOIN algorithm a-->
+<!--            ON SUBSTRING_INDEX(t.type, ':', 1) = 'training'-->
+<!--           AND a.algorithm_id = t.algorithm_id-->
+<!--        LEFT JOIN model m-->
+<!--            ON SUBSTRING_INDEX(t.type, ':', 1) != 'training'-->
+<!--           AND m.model_id = t.algorithm_id-->
+<!--        WHERE t.uploader_id = #{id};-->
+<!--    </select>-->
     <select id="findTasksByUserId" resultType="java.util.Map">
         SELECT
             t.*,
             a.algorithm_name,
             m.model_name
         FROM task t
-        LEFT JOIN algorithm a
-            ON SUBSTRING_INDEX(t.type, ':', 1) = 'training'
-           AND a.algorithm_id = t.algorithm_id
-        LEFT JOIN model m
-            ON SUBSTRING_INDEX(t.type, ':', 1) != 'training'
-           AND m.model_id = t.algorithm_id
-        WHERE t.uploader_id = #{id};
+                 LEFT JOIN algorithm a ON t.algorithm_id = a.algorithm_id
+                 LEFT JOIN model m ON t.model_id = m.model_id
+        WHERE t.uploader_id = #{id}
+        ORDER BY t.start_time DESC;
     </select>
     <select id="findAllTasksWithUserInformation" resultType="java.util.Map">
         SELECT *
