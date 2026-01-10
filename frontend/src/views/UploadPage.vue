@@ -505,7 +505,7 @@ async UploadFiles() {
         taskName: this.taskName,
         details : '',
         uploaderId : userData.userId,
-        type : this.activeTask + ':' +this.selectedModel.modelType,
+        type : this.activeTask + ':' +this.selectedModel.algorithmType,
         parameters : paramString,
 
         rePretrain: this.pretrain,

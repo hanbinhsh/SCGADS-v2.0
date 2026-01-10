@@ -111,7 +111,8 @@ const en = {
   ModelManage: {
     Figure: "Figure",
     Parameters: "Parameters",
-    AddModel: "Add Model"
+    AddModel: "Add Model",
+    NoBaseModel: "Re-Pretrain",
   },
   AlgorithmManage: {
     AddAlgorithm: "Add Algorithm",
@@ -248,8 +249,8 @@ const en = {
       user_name: "Uploader name",
       company_name: "Company Name",
       created_time: "Upload Time",
-      pretrain_model: "Pretrain Model",
-      base_model: "Base Model",
+      pretrain_model: "Pretrain Algorithm",
+      base_model: "Pretrain Model",
       pretrain_model_path: "Pretrain Model Path",
       algorithm_name: "Algorithm Name",
     },

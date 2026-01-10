@@ -50,7 +50,7 @@ CREATE TABLE `sys_user`(
 CREATE TABLE `algorithm` (
     `algorithm_id` INT AUTO_INCREMENT PRIMARY KEY                COMMENT '算法ID ',
     `algorithm_name` VARCHAR(255)                       NOT NULL COMMENT '算法名称 ',
-    `algorithm_type` VARCHAR(100)                       NOT NULL COMMENT '算法类型 ',
+    `algorithm_type` VARCHAR(100)                       NOT NULL COMMENT '算法类型 ', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
     `predict_file_path` TEXT                            NOT NULL COMMENT '预测文件存储路径',
     `train_file_path` TEXT                              NOT NULL COMMENT '训练文件存储路径',
     `figure_path` TEXT                                           COMMENT '模型架构图路径',
