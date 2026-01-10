@@ -91,6 +91,8 @@ public class TaskController {
                     deleteFile(getUploadLocation() + fileName);
             }
         }
+
+        System.out.println("deleteTaskByTaskName：" + taskName);
         taskServer.deleteTasksByTaskName(taskName);
 
         try{

@@ -179,16 +179,6 @@ BEGIN
 END;
 $$
 
--- 5.5 删除任务时级联删除文件
-DROP TRIGGER IF EXISTS before_delete_task $$
-CREATE TRIGGER before_delete_task
-BEFORE DELETE ON `task`
-FOR EACH ROW
-BEGIN
-    DELETE FROM `task_files` WHERE task_id = OLD.task_id;
-END;
-$$
-
 CREATE TRIGGER `trg_sync_algo_company` 
 AFTER UPDATE ON `sys_user` FOR EACH ROW
 BEGIN
@@ -215,6 +205,15 @@ BEGIN
         WHERE user_name = NEW.user_name;
         
     END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_before_delete_task`$$
+CREATE TRIGGER `trg_before_delete_task`
+BEFORE DELETE ON `task`
+FOR EACH ROW
+BEGIN
+    -- 在删除主任务之前，根据任务名删除关联的文件记录
+    DELETE FROM `task_files` WHERE `task_name` = OLD.task_name;
 END$$
 
 DELIMITER ;

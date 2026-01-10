@@ -1,5 +1,0 @@
-Epoch	Train Loss	Validation Loss
-1	887.72394	17.14226
-2	44.44743	4.27173
-Best Validation Loss at Epoch: 2
-Early Stopping at Epoch: 2
