@@ -256,8 +256,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="editDialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="updateAlgorithm()">Save</el-button>
+          <el-button @click="editDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="primary" @click="updateAlgorithm()">{{ $t('Save') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -521,6 +521,10 @@ export default {
       formData.append('remark', this.selectedData.remark);
       formData.append('pretrainModel', this.selectedData.pretrainModel ? 1 : 0);
       
+      // 补充上传者和公司名
+      formData.append('userName', this.selectedData.userName);
+      formData.append('companyName', this.selectedData.companyName);
+
       const res = await axios.post('/api/algorithm/update', formData);
       if(res.data.code === 1 || res.data.code === 200) {
         ElMessage.success('Updated successfully');
