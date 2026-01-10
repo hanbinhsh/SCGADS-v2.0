@@ -146,7 +146,7 @@ export default {
       };
       axios.post("/api/register", formData)
         .then(response => {
-          if (response.data.code === 1) {
+          if (response.data.code === 200) {
             ElMessage.success("Registration is successful");
             setTimeout(() => {
               router.push({ name: 'Login' });
