@@ -181,6 +181,7 @@ const zh =  {
     Resultswillbeshownhere: "结果会在这里展示。",
     RePretrain: "重新预训练",
     PretrainModel: "预训练模型",
+    Taskcreatedsuccessfully: "任务创建成功",
   },
   status: {
     Pending: "待处理",
