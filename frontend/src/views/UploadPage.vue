@@ -588,7 +588,7 @@ async UploadFiles() {
     
             // 7. 完成
             this.showTaskNameDialog = false;
-            ElMessage.success(this.$t('Taskcreatedsuccessfully') || 'Task created successfully.');
+            ElMessage.success(this.$t('UploadPage.Taskcreatedsuccessfully'));
             
             // 清理
             this.tagFile = [];
