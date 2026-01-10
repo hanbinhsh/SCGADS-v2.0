@@ -31,11 +31,12 @@ const zh =  {
   Empty: "空",
   Status: "状态",
   Task: "任务",
-
+  Model: "模型",
+  Algorithm: "算法",
   BDTip: "确定要删除选中的",
   BDTask: "个任务吗？",
   willbedeleted: "将会被删除",
-
+  Add: "添加",
   managePage:{
     EditUser: "编辑用户",
     Enternewpassword: "输入新密码",
@@ -110,7 +111,8 @@ const zh =  {
   ModelManage: {
     Figure: "模型图",
     Parameters: "参数",
-    AddModel: "添加模型"
+    AddModel: "添加模型",
+    NoBaseModel: "重新预训练",
   },
   AlgorithmManage: {
     AddAlgorithm: "添加算法",
@@ -179,6 +181,8 @@ const zh =  {
     Clicktoupload: "点击上传。",
     Resultswillbeshownhere: "结果会在这里展示。",
     RePretrain: "重新预训练",
+    PretrainModel: "预训练模型",
+    Taskcreatedsuccessfully: "任务创建成功",
   },
   status: {
     Pending: "待处理",
@@ -245,9 +249,10 @@ const zh =  {
       user_name: "上传者",
       company_name: "公司",
       created_time: "上传时间",
-      pretrain_model: "预训练模型",
-      base_model: "基础模型",
+      pretrain_model: "预训练算法",
+      base_model: "预训练模型",
       pretrain_model_path: "预训练模型路径",
+      algorithm_name: "算法名称",
     },
     user: {
       user_id: "用户ID",
@@ -312,7 +317,13 @@ const zh =  {
       created_time: "创建时间",
       user_name: "上传者",
       company_name: "公司",
-      pretrain_model: "预训练模型"
+      pretrain_model: "预训练模型",
+      Edit_Algorithm: "编辑算法",
+      AddAlgorithmNote: "注意：上传的压缩文件将在后端解压到指定文件夹中",
+      Upload_Algorithm_Package: "上传算法包 (.zip)",
+      BatchDelete_note: "您确定要删除所选的算法吗？",
+      AddSuccess: "算法添加成功",
+      BatchDeleteSuccess: "批量删除完成",
     }
   },
   navigateBar: {

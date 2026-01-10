@@ -48,18 +48,18 @@ CREATE TABLE `sys_user`(
 
 -- 3.1 算法表
 CREATE TABLE `algorithm` (
-    `algorithm_id` INT AUTO_INCREMENT PRIMARY KEY   COMMENT '算法ID ',
-    `algorithm_name` VARCHAR(255)         NOT NULL  COMMENT '算法名称 ',
-    `algorithm_type` VARCHAR(100)         NOT NULL  COMMENT '算法类型 ',
-    `predict_file_path` TEXT              NOT NULL  COMMENT '预测文件存储路径',
-    `train_file_path` TEXT                NOT NULL  COMMENT '训练文件存储路径',
-    `figure_path` TEXT                              COMMENT '模型架构图路径',
-    `default_parameters` TEXT                       COMMENT '默认参数',
-    `remark` TEXT                                   COMMENT '备注',
-    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL COMMENT '创建时间',
-    `user_name` varchar(20)                         COMMENT '用户名',
-    `company_name` VARCHAR(255)                     COMMENT '公司名',
-    `pretrain_model` boolean default false NOT NULL COMMENT '是否支持预训练'
+    `algorithm_id` INT AUTO_INCREMENT PRIMARY KEY                COMMENT '算法ID ',
+    `algorithm_name` VARCHAR(255)                       NOT NULL COMMENT '算法名称 ',
+    `algorithm_type` VARCHAR(100)                       NOT NULL COMMENT '算法类型 ', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
+    `predict_file_path` TEXT                            NOT NULL COMMENT '预测文件存储路径',
+    `train_file_path` TEXT                              NOT NULL COMMENT '训练文件存储路径',
+    `figure_path` TEXT                                           COMMENT '模型架构图路径',
+    `default_parameters` TEXT                                    COMMENT '默认参数',
+    `remark` TEXT                                                COMMENT '备注',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP   NOT NULL COMMENT '创建时间',
+    `user_name` varchar(20)                                      COMMENT '用户名',
+    `company_name` VARCHAR(255)                                  COMMENT '公司名',
+    `pretrain_model` boolean default false              NOT NULL COMMENT '是否支持预训练'
 );
 
 INSERT INTO algorithm (algorithm_name, algorithm_type, predict_file_path, train_file_path, figure_path, default_parameters, pretrain_model) VALUES
@@ -69,21 +69,23 @@ INSERT INTO algorithm (algorithm_name, algorithm_type, predict_file_path, train_
 
 -- 3.2 模型表
 CREATE TABLE `model` (
-    `model_id` INT AUTO_INCREMENT PRIMARY KEY       COMMENT '模型ID',
-    `algorithm_id` INT                    NOT NULL  COMMENT '所属算法ID',
-    `model_name` VARCHAR(255)                       COMMENT '模型实例名称',
-    `model_path` TEXT                     NOT NULL  COMMENT '模型存储路径',
-    `parameter` TEXT 								COMMENT '模型参数配置',
-    `extract_labels` TEXT                 NOT NULL  COMMENT '标签映射存储路径',
-    `pretrain_model_path` TEXT                      COMMENT '预训练模型存储路径',
-    `base_model` INT default 0                      COMMENT '基础模型ID',
+    `model_id` INT AUTO_INCREMENT PRIMARY KEY         COMMENT '模型ID',
+    `algorithm_id` INT                    NOT NULL    COMMENT '所属算法ID',
+    `model_name` VARCHAR(255)                         COMMENT '模型实例名称',
+    `model_path` TEXT                     NOT NULL    COMMENT '模型存储路径',
+    `parameter` TEXT 								  COMMENT '模型参数配置',
+    `extract_labels` TEXT                 NOT NULL    COMMENT '标签映射存储路径',
+    `pretrain_model_path` TEXT                        COMMENT '预训练模型存储路径。此参数为空，则表示此模型不存在预训练模型',
+    `base_model` INT default 0                        COMMENT '如果不预训练，选择的预训练模型ID，为-1则说明选择了重新预训练',
     `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '训练完成时间',
-    `creator_id` INT                                COMMENT '训练者ID',
+    `creator_id` INT                                  COMMENT '训练者ID',
     FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`),
     FOREIGN KEY (`creator_id`) REFERENCES `sys_user`(`user_id`)
 );
 
 -- 4.1 任务表
+drop table if exists `task_files`;
+drop table if exists `task`;
 CREATE TABLE `task`(
     `task_id` INT AUTO_INCREMENT PRIMARY KEY        NOT NULL COMMENT '任务ID',
     `task_name` VARCHAR(50) UNIQUE                  NOT NULL COMMENT '任务名',
@@ -92,24 +94,25 @@ CREATE TABLE `task`(
     `status` TINYINT DEFAULT 0                      NOT NULL COMMENT '状态',
     `details` TEXT                                           COMMENT '详情',
     `uploader_id` INT                               NOT NULL COMMENT '上传者ID',
-    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型',
+    `type` VARCHAR(30)                              NOT NULL COMMENT '任务类型', -- 约定格式：(annotation/training/denoising):(multi/single/deno)
     `parameters` TEXT                                        COMMENT '任务参数',
-    `algorithm_id` INT                              NOT NULL COMMENT '算法ID',
+    `algorithm_id` INT                              NOT NULL COMMENT '算法ID（训练时）/模型ID（预测时）',
     `re_pretrain` bool                                       COMMENT '重新预训练',
-    `model_id` INT                                    COMMENT '产出的模型ID',
+	`pretrain_model_id` INT                                  COMMENT '预训练模型ID，如果选择了支持预训练算法而未选择重新预训练模型，使用此ID指向（必选）（未使用？）', 
+    `model_id` INT                                    		 COMMENT '训练模型ID（未使用？）',
     FOREIGN KEY (`uploader_id`) REFERENCES `sys_user`(`user_id`),
-    FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`),
-    FOREIGN KEY (`model_id`) REFERENCES `model`(`model_id`)
+    FOREIGN KEY (`algorithm_id`) REFERENCES `algorithm`(`algorithm_id`)
 );
 
 -- 4.2 任务文件表
-CREATE TABLE `task_files`(
-    `file_id` INT AUTO_INCREMENT PRIMARY KEY        NOT NULL COMMENT '文件ID',
-    `task_id` INT                                   NOT NULL COMMENT '关联任务ID',
-    `file_key` VARCHAR(50)                          NOT NULL COMMENT '文件标识',
-    `file_path` TEXT                                NOT NULL COMMENT '文件路径',
-    `original_name` VARCHAR(255)                             COMMENT '原始文件名',
-    FOREIGN KEY (`task_id`) REFERENCES `task`(`task_id`)
+drop table if exists `task_files`;
+create table `task_files`(
+  `file_id` int AUTO_INCREMENT PRIMARY KEY  	NOT NULL	COMMENT '文件ID',
+  `scRNA_seq_file` varchar(100) 							COMMENT 'scRNA-seq文件名',
+  `scATAC_seq_file` varchar(100) 							COMMENT 'scATAC-seq文件名',
+  `Tag_file` varchar(100) 									COMMENT 'Tag文件名',
+  `task_name` varchar(20)                       NOT NULL    COMMENT '任务名',
+  FOREIGN KEY (`task_name`) REFERENCES task(`task_name`)
 );
 
 -- 4.3 文件哈希引用表

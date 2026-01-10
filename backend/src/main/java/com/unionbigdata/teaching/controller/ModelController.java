@@ -5,6 +5,7 @@ import com.unionbigdata.teaching.entity.Model;
 import com.unionbigdata.teaching.service.IModelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,11 +20,12 @@ public class ModelController {
     private IModelService modelService;
 
     @RequestMapping("/addModel")
-    public Result addModel(@RequestParam("modelName") String modelName,
+    public Result addModel(@RequestParam("algorithmId") long algorithmId,
+                           @RequestParam("modelName") String modelName,
                            @RequestParam("modelPath") String modelPath,
-                           @RequestParam("pretrainModelPath") String pretrainModelPath,
-                           @RequestParam("algorithmId") long algorithmId,
+                           @RequestParam("parameter") String parameter,
                            @RequestParam("extractLabels") String extractLabels,
+                           @RequestParam("pretrainModelPath") String pretrainModelPath,
                            @RequestParam("baseModel") long baseModel,
                            @RequestParam("creatorId") long creatorId
                            ) {
@@ -31,6 +33,8 @@ public class ModelController {
         model.setModelName(modelName);
         model.setAlgorithmId(algorithmId);
         model.setModelPath(modelPath);
+        System.out.println(parameter);
+        model.setParameter(parameter);
         model.setPretrainModelPath(pretrainModelPath);
         model.setExtractLabels(extractLabels);
         model.setBaseModel(baseModel);
@@ -52,8 +56,9 @@ public class ModelController {
         return Result.success();
     }
 
-    @RequestMapping("/updateModel")
-    public Result updateModel(@RequestParam("modelName") String modelName,
+    @RequestMapping("/updateModelByModelId")
+    public Result updateModel(@RequestParam("modelId") long modelId,
+                              @RequestParam("modelName") String modelName,
                               @RequestParam("modelPath") String modelPath,
                               @RequestParam("pretrainModelPath") String pretrainModelPath,
                               @RequestParam("algorithmId") long algorithmId,
@@ -62,6 +67,7 @@ public class ModelController {
                               @RequestParam("parameter") String parameter
     ) {
         Model model = new Model();
+        model.setModelId(modelId);
         model.setModelName(modelName);
         model.setAlgorithmId(algorithmId);
         model.setModelPath(modelPath);
@@ -73,4 +79,25 @@ public class ModelController {
         return Result.success();
     }
 
+    @RequestMapping("/findModelsByUserId")
+    public Result<List<Model>> findModelsByUserId(@RequestParam("userId") Long userId) {
+        try {
+            // 调用新的 Service 方法
+            List<Model> models = modelService.findModelsWithDetails(userId);
+            return Result.success(models);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error("查询失败: " + e.getMessage());
+        }
+    }
+
+    @RequestMapping("/updateModelRemark")
+    public Result updateModelRemark(@RequestParam("modelId") Long modelId,
+                                    @RequestParam("remark") String remark) {
+        Model model = new Model();
+        model.setModelId(modelId);
+        model.setParameter(remark);
+        modelService.updateModelRemark(model);
+        return Result.success();
+    }
 }

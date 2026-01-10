@@ -31,11 +31,12 @@ const en = {
   Empty: "Empty",
   Status: "Status",
   Task: "Task",
-
+  Model: "Model",
+  Algorithm: "Algorithm",
   BDTip: "Are you sure you want to delete the selected",
   BDTask: "tasks?",
   willbedeleted: "will be deleted",
-
+  Add: "Add",
   managePage:{
     EditUser: "Edit User",
     Enternewpassword: "Enter new password",
@@ -110,7 +111,8 @@ const en = {
   ModelManage: {
     Figure: "Figure",
     Parameters: "Parameters",
-    AddModel: "Add Model"
+    AddModel: "Add Model",
+    NoBaseModel: "Re-Pretrain",
   },
   AlgorithmManage: {
     AddAlgorithm: "Add Algorithm",
@@ -179,6 +181,8 @@ const en = {
     Clicktoupload: "Click to upload.",
     Resultswillbeshownhere: "Results will be shown here.",
     RePretrain: "Re-Pretrain",
+    PretrainModel: "Pretrain Model",
+    Taskcreatedsuccessfully: "Task created successfully",
   },
   status: {
     Pending: "Pending",
@@ -245,9 +249,10 @@ const en = {
       user_name: "Uploader name",
       company_name: "Company Name",
       created_time: "Upload Time",
-      pretrain_model: "Pretrain Model",
-      base_model: "Base Model",
+      pretrain_model: "Pretrain Algorithm",
+      base_model: "Pretrain Model",
       pretrain_model_path: "Pretrain Model Path",
+      algorithm_name: "Algorithm Name",
     },
     user: {
       user_id: "User ID",
@@ -312,7 +317,13 @@ const en = {
       created_time: "Created Time",
       user_name: "Upload Username",
       company_name: "Company",
-      pretrain_model: "Pretrain Model"
+      pretrain_model: "Pretrain Model",
+      Edit_Algorithm: "Edit Algorithm",
+      AddAlgorithmNote: "Note: The uploaded compressed file will be decompressed to the specified folder in the backend",
+      Upload_Algorithm_Package: "Upload Algorithm Package (.zip)",
+      BatchDelete_note: "Are you sure you want to delete the selected algorithms?",
+      AddSuccess: "Algorithm added successfully",
+      BatchDeleteSuccess: "Batch delete completed",
     }
   },
   navigateBar: {

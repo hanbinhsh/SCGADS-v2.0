@@ -41,3 +41,5 @@ yarn-error.log*
 /backend/target
 *.ckpt
 /backend/algorithm/annotation/*
+/backend/temp
+/backend/config.json

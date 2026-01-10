@@ -267,6 +267,11 @@ export default {
     },
     showCreateDialog() {
       this.createDialogVisible = true;
+      this.companyForm = {
+        companyName: '',
+        phone: '',
+        address: ''
+      }
     },
     // 显示批量删除对话框
     showBatchDeleteDialog() {

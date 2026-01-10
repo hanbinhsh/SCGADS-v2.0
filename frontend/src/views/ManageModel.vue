@@ -16,7 +16,7 @@
         <el-table-column type="selection" width="55"></el-table-column>
         <el-table-column prop="modelName" :label="$t('database.models.model_name')" sortable min-width="140"></el-table-column>
         
-        <el-table-column label="Algorithm" sortable min-width="140">
+        <el-table-column :label="$t('Algorithm')" sortable min-width="140">
           <template #default="{ row }">
              {{ getAlgorithmName(row.algorithmId) }}
           </template>
@@ -64,11 +64,10 @@
       </el-pagination>
     </el-main>
 
-    <!-- ================= 底部按钮行 (已移至右侧) ================= -->
+    <!-- ================= 底部按钮行 ================= -->
     <div class="footer">
       <div class="footer-button-row">
         <el-button type="success" @click="fetchListData" :loading="loading">{{ $t('Refresh') }}</el-button>
-        <!-- 添加按钮已删除 -->
         <el-button type="danger" @click="batchDeleteDialogVisible = true" :disabled="selectedDatas.length === 0">{{ $t('BatchDelete') }}</el-button>
       </div>
     </div>
@@ -81,7 +80,7 @@
         <el-form-item :label="$t('database.models.model_name')" required>
           <el-input v-model="modelEditing.modelName"></el-input>
         </el-form-item>
-        <el-form-item label="Algorithm" required>
+        <el-form-item :label="$t('database.algorithm.algorithm_type')" required>
           <el-select v-model="modelEditing.algorithmId" placeholder="Select Algorithm" style="width: 100%">
             <el-option v-for="item in algorithmList" :key="item.algorithmId" :label="item.algorithmName" :value="item.algorithmId" />
           </el-select>
@@ -100,11 +99,11 @@
         </el-form-item>
         
         <!-- 参数列表 -->
-        <el-form-item label="Parameters">
+        <el-form-item :label="$t('ModelManage.Parameters')">
           <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters available.</div>
           <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
             <el-input v-model="param.key" disabled style="width: 45%;" placeholder="Key"></el-input>
-            <span style="font-weight: bold;">:</span>
+            <span style="font-weight: bold;"></span>
             <el-input v-model="param.value" style="width: 45%;" placeholder="Value"></el-input>
           </div>
         </el-form-item>
@@ -121,11 +120,42 @@
       </template>
     </el-dialog>
 
+    <!-- 参数对话框 -->
+    <el-dialog v-model="parametersDialogVisible" :title="$t('modelPage.DefaultParameters')" width="500" align-center>
+      <el-form label-width="150px" label-position="left" disabled>
+        <!-- 参数输入框 -->
+        <el-form-item v-for="(param, index) in parameters" :key="index" :label="param.name">
+          <el-input v-model="parameters[index].value" :placeholder="param.value.toString()" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="parametersDialogVisible = false;">{{ $t('Confirm') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 模型图对话框 -->
+    <el-dialog v-model="figureDialogVisible" :title="$t('ModelManage.Figure')" align-center>
+      <el-row justify="center" class="image-container" id="image-row" style="margin-top: 0;">
+        <img :src="figure" alt="Model" class="example-image" />
+      </el-row>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="figureDialogVisible = false;">{{ $t('Confirm') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
     <!-- 2. 详情对话框 -->
     <el-dialog v-model="detailsDialogVisible" :title="$t('Detail')" width="600px" align-center>
       <el-descriptions :column="1" border>
         <el-descriptions-item :label="$t('database.models.model_name')">{{ selectedData.modelName }}</el-descriptions-item>
-        <el-descriptions-item label="Algorithm">{{ getAlgorithmName(selectedData.algorithmId) }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('database.algorithm.algorithm_type')">         
+          <el-tag :type="getAlgorithmName(selectedData.algorithmId) === 'scLTH' ? 'success' : getAlgorithmName(selectedData.algorithmId) === 'scMoAnno' ? 'warning' : 'info'">
+            {{ getAlgorithmName(selectedData.algorithmId) }}
+          </el-tag>
+        </el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.pretrain_model')">
           <el-tag :type="selectedData.pretrainModel ? 'success' : 'info'">{{ selectedData.pretrainModel ? 'Yes' : 'No' }}</el-tag>
         </el-descriptions-item>
@@ -139,19 +169,22 @@
           <span class="path-text">{{ selectedData.extractLabels }}</span>
         </el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.base_model')">{{ getBaseModelName(selectedData.baseModel) }}</el-descriptions-item>
-        <el-descriptions-item label="Parameters">
+        <!-- <el-descriptions-item label="Parameters">
           <div v-if="!selectedData.parsedParameters || selectedData.parsedParameters.length === 0" style="color: #909399;">None</div>
           <div v-else v-for="(param, index) in selectedData.parsedParameters" :key="index" style="margin-bottom: 4px;">
             <el-tag size="small" type="info">{{ param.key }}</el-tag> 
             <span style="margin: 0 8px;">:</span> 
             <span style="font-weight: bold;">{{ param.value }}</span>
           </div>
-        </el-descriptions-item>
+        </el-descriptions-item> -->
         <el-descriptions-item :label="$t('database.models.user_name')">{{ selectedData.userName }}</el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.created_time')">{{ formatDate(selectedData.createdTime) }}</el-descriptions-item>
       </el-descriptions>
       <template #footer>
+        
         <div class="dialog-footer">
+          <el-button type="primary" @click="showFigureDialog(selectedData)">{{ $t('ModelManage.Figure') }}</el-button>
+          <el-button type="success" @click="showParametersDialog(selectedData)">{{ $t('ModelManage.Parameters') }}</el-button>
           <el-button @click="detailsDialogVisible = false">{{ $t('Close') }}</el-button>
         </div>
       </template>
@@ -205,6 +238,8 @@ export default {
       deleteDialogVisible: false,
       batchDeleteDialogVisible: false,
       detailsDialogVisible: false,
+      parametersDialogVisible: false,
+      figureDialogVisible: false,
       
       // 分页与布局
       currentPage: 1,
@@ -216,6 +251,12 @@ export default {
       // 选中数据
       selectedDatas: [],
       selectedData: {}, 
+
+      //图片
+      figure:"",
+
+      // 参数编辑
+      parameters: [],
 
       // 编辑表单对象
       modelEditing: {
@@ -249,7 +290,7 @@ export default {
     parseParameters(rawParams) {
       const parsed = [];
       if (!rawParams) return parsed;
-      const pairs = rawParams.split(';');
+      const pairs = rawParams.split(',');
       pairs.forEach(pair => {
         if (pair.trim()) {
           const idx = pair.indexOf(':');
@@ -267,7 +308,7 @@ export default {
     // 格式化参数数组 [{key:'A', value:'1'}] -> "A:1;B:2"
     stringifyParameters(paramsArray) {
       if (!paramsArray || paramsArray.length === 0) return "";
-      return paramsArray.map(item => `${item.key}:${item.value}`).join(';');
+      return paramsArray.map(item => `${item.key}:${item.value}`).join(',');
     },
 
     // 辅助获取名称
@@ -276,11 +317,48 @@ export default {
       return algo ? algo.algorithmName : (id || 'Unknown');
     },
     getBaseModelName(id) {
+      if (id === -1) return this.$t('ModelManage.NoBaseModel');
       if (!id || id === 0) return 'None';
       const m = this.listData.find(m => m.modelId === id);
       return m ? m.modelName : 'Unknown';
     },
-
+    paramTrans(data) {
+      console.log(data);
+      if (!data.parameter) {
+        this.parameters = [];
+        return;
+      }
+      this.parameters = data.parameter.split(',').map(p => {
+        const [k, v] = p.split(':');
+        return { name: k, value: v };
+      });
+    },
+    showParametersDialog(data) {
+      this.paramTrans(data)
+      this.parametersDialogVisible = true;
+    },
+    async showFigureDialog(data) {
+      this.figureDialogVisible = true;
+      this.figure = ""; // 先清空，避免显示旧图
+      
+      try {
+        // 调用后端接口获取 Base64 图片
+        const res = await axios.get(`/api/algorithm/getFigure?algorithmId=${data.algorithmId}`);
+        
+        if (res.data.code === 200 && res.data.data) {
+          // 拼接 Base64 前缀
+          this.figure = `data:image/png;base64,${res.data.data}`;
+        } else {
+          ElMessage.warning(res.data.msg || "暂无模型图或加载失败");
+          // 可以设置一张默认的“暂无图片”占位图
+          // this.figure = "data:image/png;base64,..." 
+        }
+      } catch (error) {
+        console.error("加载图片出错:", error);
+        ElMessage.error("加载图片失败");
+      }
+    },
+    
     // ================== 用户相关 (User Logic) ==================
     
     // 列表显示用户名
@@ -386,7 +464,7 @@ export default {
       fd.append('parameter', paramStr);
 
       try {
-        const res = await axios.post('/api/model/updateModel', fd);
+        const res = await axios.post('/api/model/updateModelByModelId', fd);
         this.handleResponse(res, 'Model updated', () => {
             this.editDialogVisible = false;
         });
@@ -470,4 +548,17 @@ export default {
 </script>
 
 <style scoped>
+.path-text {
+  /* 核心代码：允许在任意字符间断行 */
+  word-break: break-all; 
+  
+  /* 辅助代码：允许正常换行逻辑 */
+  white-space: normal; 
+  
+  /* 可选：为了好看加点背景和内边距 */
+  font-family: monospace;
+  background-color: #f5f5f5;
+  padding: 5px;
+  border-radius: 4px;
+}
 </style>

@@ -77,23 +77,23 @@
     </el-dialog>
 
     <!-- 2. 删除确认对话框 -->
-    <el-dialog v-model="deleteDialogVisible" title="Warning" width="500" align-center>
-      <span>Algorithm <strong style="color: #e74c3c;">{{ selectedData.algorithmName }}</strong> will be deleted</span>
+    <el-dialog v-model="deleteDialogVisible" :title="$t('Warning')" width="500" align-center>
+      <span>{{ $t('Algorithm') }} <strong style="color: #e74c3c;">{{ selectedData.algorithmName }}</strong> {{ $t('willbedeleted') }}</span>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="deleteDialogVisible = false">Cancel</el-button>
-          <el-button type="danger" @click="deleteData(selectedData.algorithmId)">Confirm</el-button>
+          <el-button @click="deleteDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="danger" @click="deleteData(selectedData.algorithmId)">{{ $t('Confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 3. 批量删除确认对话框 -->
-    <el-dialog v-model="batchDeleteDialogVisible" title="Batch Delete Confirmation" width="500" align-center>
-      <span>Are you sure you want to delete the selected algorithms?</span>
+    <el-dialog v-model="batchDeleteDialogVisible" :title="$t('BatchDeleteConfirmation')" width="500" align-center>
+      <span>{{ $t('database.algorithm.BatchDelete_note') }}</span>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="batchDeleteDialogVisible = false">Cancel</el-button>
-          <el-button type="danger" @click="confirmBatchDelete">Confirm</el-button>
+          <el-button @click="batchDeleteDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="danger" @click="confirmBatchDelete">{{ $t('Confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -101,7 +101,7 @@
     <!-- 4. 添加算法对话框 (集成上传) -->
     <el-dialog v-model="addDialogVisible" :title="$t('AlgorithmManage.AddAlgorithm')" width="850px" align-center>
       <div class="card-alart">
-        Note: The uploaded zip file will be decompressed to 'algorithm/{type}/{name}' folder on backend.
+        {{ $t('database.algorithm.AddAlgorithmNote') }}
       </div>
       <el-form :model="algorithmAdding" label-width="150px" label-position="left">
         <div style="display: flex; gap: 20px;">
@@ -150,7 +150,7 @@
           <!-- 右侧：上传 + 参数 -->
           <div style="flex: 1; border-left: 1px solid #ddd; padding-left: 20px;">
             <div style="margin-bottom: 20px; border-bottom: 1px dashed #ddd; padding-bottom: 20px;">
-              <div style="font-weight: bold; margin-bottom: 10px;">Upload Algorithm Package (.zip)</div>
+              <div style="font-weight: bold; margin-bottom: 10px;">{{ $t('database.algorithm.Upload_Algorithm_Package') }}</div>
               <el-upload
                 ref="uploadRef"
                 action="#"
@@ -168,7 +168,7 @@
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-weight: bold;">{{ $t('database.algorithm.default_parameters') }}</span>
-              <el-button type="primary" icon="plus" size="small" @click="addParameter">Add</el-button>
+              <el-button type="primary" icon="plus" size="small" @click="addParameter">{{ $t('Add') }}</el-button>
             </div>
             <div style="max-height: 350px; overflow-y: auto; margin-top: 10px;">
               <el-form-item v-for="(param, index) in algorithmAdding.parameters" :key="index" label-width="0px">
@@ -185,15 +185,15 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="addDialogVisible = false; algorithmAddingReset()">Cancel</el-button>
-          <el-button type="warning" @click="algorithmAddingReset()">Reset</el-button>
-          <el-button type="primary" @click="saveAlgorithm()">Save</el-button>
+          <el-button @click="addDialogVisible = false; algorithmAddingReset()">{{ $t('Cancel') }}</el-button>
+          <el-button type="warning" @click="algorithmAddingReset()">{{ $t('Reset') }}</el-button>
+          <el-button type="primary" @click="saveAlgorithm()">{{ $t('Save') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 5. 编辑对话框 -->
-    <el-dialog v-model="editDialogVisible" title="Edit Algorithm" width="850px" align-center>
+    <el-dialog v-model="editDialogVisible" :title="$t('database.algorithm.Edit_Algorithm')" width="850px" align-center>
       <el-form :model="selectedData" label-width="150px" label-position="left">
         <div style="display: flex; gap: 20px;">
           <div style="flex: 1;">
@@ -239,7 +239,7 @@
           <div style="flex: 1; border-left: 1px solid #ddd; padding-left: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-weight: bold;">{{ $t('database.algorithm.default_parameters') }}</span>
-              <el-button type="primary" icon="plus" size="small" @click="addEditingParameter">Add</el-button>
+              <el-button type="primary" icon="plus" size="small" @click="addEditingParameter">{{ $t('Add') }}</el-button>
             </div>
             <div style="max-height: 550px; overflow-y: auto; margin-top: 10px;">
               <el-form-item v-for="(param, index) in parameters" :key="index" label-width="0px">
@@ -256,8 +256,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="editDialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="updateAlgorithm()">Save</el-button>
+          <el-button @click="editDialogVisible = false">{{ $t('Cancel') }}</el-button>
+          <el-button type="primary" @click="updateAlgorithm()">{{ $t('Save') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -480,13 +480,13 @@ export default {
       formData.append('remark', this.algorithmAdding.remark);
       formData.append('userName', this.algorithmAdding.userName);
       formData.append('companyName', this.algorithmAdding.companyName);
-      formData.append('pretrainModel', this.algorithmAdding.pretrainModel);
+      formData.append('pretrainModel', this.algorithmAdding.pretrainModel ? 1 : 0);
 
       const res = await axios.post('/api/algorithm/add', formData);
       if (res.data.code === 1 || res.data.code === 200) {
         await this.uploadAlgorithmPackage();
         
-        ElMessage.success('Algorithm added successfully');
+        ElMessage.success(this.$t('database.algorithm.AddSuccess'));
         this.addDialogVisible = false;
         this.fetchListData();
         this.algorithmAddingReset();
@@ -521,6 +521,10 @@ export default {
       formData.append('remark', this.selectedData.remark);
       formData.append('pretrainModel', this.selectedData.pretrainModel ? 1 : 0);
       
+      // 补充上传者和公司名
+      formData.append('userName', this.selectedData.userName);
+      formData.append('companyName', this.selectedData.companyName);
+
       const res = await axios.post('/api/algorithm/update', formData);
       if(res.data.code === 1 || res.data.code === 200) {
         ElMessage.success('Updated successfully');
@@ -550,7 +554,7 @@ export default {
       for(const item of this.selectedDatas) {
         await axios.delete(`/api/algorithm/delete?algorithmId=${item.algorithmId}`);
       }
-      ElMessage.success('Batch delete completed');
+      ElMessage.success(this.$t('database.algorithm.BatchDeleteSuccess'));
       this.batchDeleteDialogVisible = false;
       this.fetchListData();
     },

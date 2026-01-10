@@ -247,6 +247,10 @@
           {{ selectedTask.model_name }}
         </el-descriptions-item>
 
+        <el-descriptions-item :label="$t('database.algorithm.algorithm_name')">
+          {{ selectedTask.algorithm_name }}
+        </el-descriptions-item>
+
         <el-descriptions-item :label="$t('database.task.parameters')">
           <el-scrollbar max-height="150px">
             <el-row v-for="(param, index) in (selectedTask.parameters || selectedTask.default_parameters || '').split(',')" :key="index">
