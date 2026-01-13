@@ -168,7 +168,7 @@
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageLogs' }" @click="navigateTo('ManageLogs')">
                                 <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
                             </div>
-                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageAlgorithm' }">
+                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageAlgorithm' }" @click="navigateTo('ManageAlgorithm')">
                                 <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageAlgorithm') }}
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageModel' }" @click="navigateTo('ManageModel')">
