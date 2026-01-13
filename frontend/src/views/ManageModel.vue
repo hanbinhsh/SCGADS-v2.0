@@ -47,6 +47,11 @@
             <el-button link type="danger" size="small" @click="openDialog('delete', row)">{{ $t('Delete') }}</el-button>
           </template>
         </el-table-column>
+        <el-table-column fixed="right" :label="$t('Operations')" width="100px" v-if="isMobile">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="showOptDialog(row)">{{ $t('Detail') }}</el-button>
+          </template>
+        </el-table-column>
       </el-table>
       
       <!-- ================= 分页组件 ================= -->
@@ -169,14 +174,6 @@
           <span class="path-text">{{ selectedData.extractLabels }}</span>
         </el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.base_model')">{{ getBaseModelName(selectedData.baseModel) }}</el-descriptions-item>
-        <!-- <el-descriptions-item label="Parameters">
-          <div v-if="!selectedData.parsedParameters || selectedData.parsedParameters.length === 0" style="color: #909399;">None</div>
-          <div v-else v-for="(param, index) in selectedData.parsedParameters" :key="index" style="margin-bottom: 4px;">
-            <el-tag size="small" type="info">{{ param.key }}</el-tag> 
-            <span style="margin: 0 8px;">:</span> 
-            <span style="font-weight: bold;">{{ param.value }}</span>
-          </div>
-        </el-descriptions-item> -->
         <el-descriptions-item :label="$t('database.models.user_name')">{{ selectedData.userName }}</el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.created_time')">{{ formatDate(selectedData.createdTime) }}</el-descriptions-item>
       </el-descriptions>
@@ -212,6 +209,15 @@
       </template>
     </el-dialog>
 
+    <!-- 1. 移动端操作对话框 -->
+    <el-dialog v-model="optDialogVisible" title="Model Details" width="90%" align-center :label="$t('Operations')">
+      <div class="operation-buttons">
+        <el-button link type="info" size="small" @click="openDialog('detail', currentRow)">{{ $t('Detail') }}</el-button>
+        <el-button link type="primary" size="small" @click="openDialog('edit', currentRow)">{{ $t('Edit') }}</el-button>
+        <el-button link type="danger" size="small" @click="openDialog('delete', currentRow)">{{ $t('Delete') }}</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -240,6 +246,8 @@ export default {
       detailsDialogVisible: false,
       parametersDialogVisible: false,
       figureDialogVisible: false,
+      optDialogVisible: false,
+      currentRow: {},
       
       // 分页与布局
       currentPage: 1,
@@ -337,6 +345,7 @@ export default {
       this.paramTrans(data)
       this.parametersDialogVisible = true;
     },
+    showOptDialog(row) { this.currentRow = row; this.optDialogVisible = true; },
     async showFigureDialog(data) {
       this.figureDialogVisible = true;
       this.figure = ""; // 先清空，避免显示旧图
