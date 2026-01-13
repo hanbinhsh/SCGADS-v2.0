@@ -962,7 +962,7 @@ export default {
       formData.append('modelId', data.modelId);
       formData.append('remark', data.remark);
       const response = await axios.post('api/models/updateModelRemark', formData);
-      if (response.data.code === 1) {
+      if (response.data.code === 1 || response.data.code === 200) {
         ElMessage({
           message: this.$t('modelPage.UpdateSuccess'),
           type: 'success',
@@ -979,7 +979,7 @@ export default {
     async deleteData(dataId) {
       try {
         const response = await axios.delete(`/api/models/deleteModel?modelId=${dataId}`);
-        if (response.data.code === 1) {
+        if (response.data.code === 1 || response.data.code === 200) {
           ElMessage.success(this.$t('modelPage.DeleteSuccess'));
         } else {
           console.error('Failed to delete:', response.data.msg);

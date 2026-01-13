@@ -239,7 +239,7 @@
       async deleteLog(logId) {
         try {
           const response = await axios.delete(`/api/deleteLog/${logId}`);
-          if (response.data.code === 1) {
+          if (response.data.code === 200) {
             ElMessage.success('日志删除成功');
             this.fetchLogs();
           } else {
