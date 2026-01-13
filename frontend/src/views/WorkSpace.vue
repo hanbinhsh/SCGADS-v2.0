@@ -87,8 +87,9 @@
                 <el-tag size="small" type="info" style="margin-left: 5px;" v-if="!isRightColumnExpanded">
                   {{ getModelTypeText(model.algorithmType || model.modelType) }}
                 </el-tag>
-
-                <!-- 新增：操作按钮组 -->
+              </div>
+              <div class="success-task-details">
+                <span>{{ $t('workSpace.Created') }}: {{ formatDate(model.createdTime) }}</span>
                 <div style="margin-left: auto;" v-if="!isRightColumnExpanded">
                   <el-button link type="info" size="small" @click="openModelDialog('detail', model)">
                     {{ $t('Detail') }}
@@ -100,13 +101,6 @@
                     {{ $t('Delete') }}
                   </el-button>
                 </div>
-              </div>
-              <div class="success-task-details">
-                <span>{{ $t('workSpace.Created') }}: {{ formatDate(model.createdTime) }}</span>
-                <!-- 参数简略显示 -->
-                <span v-if="model.parameter && !isRightColumnExpanded" style="margin-left: 10px; color: #909399; font-size: 12px;">
-                  {{ model.parameter.length > 30 ? model.parameter.substring(0, 30) + '...' : model.parameter }}
-                </span>
               </div>
             </div>
           </div>
@@ -141,89 +135,84 @@
 
         <!-- Expanded -->
         <div v-else class="expanded-task-list">
-          <el-tabs v-model="activeTab" type="card" class="right-column-tabs">
-            <el-tab-pane :label="$t('workSpace.Tasks')" name="tasks">
-              <!-- Original Full Table Layout -->
-              <el-table :data="paginatedTaskList" style="width: 100%" @selection-change="handleSelectionChange"
-                @sort-change="handleSortChange" v-loading="loading">
-                <!-- 多选框 -->
-                <el-table-column type="selection" width="55"></el-table-column>
-                <el-table-column width="200" prop="task_name" :label="$t('database.task.task_name')" sortable>
-                  <template #default="{ row }">
-                    <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                    {{ row.task_name }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="type" :label="$t('database.task.type')" sortable>
-                  <template #default="{ row }">
-                    {{ (row.type?.split(':')[1] || "") === "single" ? $t('taskType.Singleomic') :
-                      (row.type?.split(':')[1] || "") === "multi" ? $t('taskType.Multiomics') :
-                        (row.type?.split(':')[1] || "") === "deno" ? $t('taskType.Denoising') : $t('taskType.Unknown') }}
-                    {{ (row.type?.split(':')[0] || "") === "annotation" ? $t('taskType.Annotation') :
-                      (row.type?.split(':')[0] || "") === "training" ? $t('taskType.Training') :
-                        (row.type?.split(':')[0] || "") === "denoising" ? "" : $t('taskType.Unknown') }}
-                  </template>
-                </el-table-column>
-                <el-table-column width=200 prop="model_name" :label="$t('database.models.model_name')" sortable>
-                  <template #default="{ row }">
-                    {{ row.model_name ?? "None" }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="algorithm_name" :label="$t('database.models.algorithm_name')" sortable>
-                  <template #default="{ row }">
-                    {{ row.algorithm_name ?? "None" }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="start_time" :label="$t('database.task.start_time')" sortable>
-                  <template #default="{ row }">
-                    {{ formatDate(row.start_time) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="end_time" :label="$t('database.task.end_time')" sortable>
-                  <template #default="{ row }">
-                    {{ (row.end_time && row.status === 2) ? formatDate(row.end_time) : $t('Notcompletedyet') }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="status" :label="$t('database.task.status')" sortable>
-                  <template #default="{ row }">
-                    <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column fixed="right" :label="$t('Operations')" width="300">
-                  <template #default="{ row }">
-                    <el-button link type="success" size="small" @click="showCharts(row.task_name)"
-                      :disabled="row.status !== 2">
-                      {{ $t('navigateBar.Virtualization') }}
-                    </el-button>
-                    <el-button link type="primary" size="small" @click="showDetailDialog(row)">
-                      {{ $t('Detail') }}
-                    </el-button>
-                    <el-button link type="danger" size="small" @click="showDeleteDialog(row)">
-                      {{ $t('Delete') }}
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
+          <!-- Original Full Table Layout -->
+          <el-table :data="paginatedTaskList" style="width: 100%" @selection-change="handleSelectionChange"
+            @sort-change="handleSortChange" v-loading="loading">
+            <!-- 多选框 -->
+            <el-table-column type="selection" width="55"></el-table-column>
+            <el-table-column width="200" prop="task_name" :label="$t('database.task.task_name')" sortable>
+              <template #default="{ row }">
+                <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
+                {{ row.task_name }}
+              </template>
+            </el-table-column>
+            <el-table-column width="200" prop="type" :label="$t('database.task.type')" sortable>
+              <template #default="{ row }">
+                {{ (row.type?.split(':')[1] || "") === "single" ? $t('taskType.Singleomic') :
+                  (row.type?.split(':')[1] || "") === "multi" ? $t('taskType.Multiomics') :
+                    (row.type?.split(':')[1] || "") === "deno" ? $t('taskType.Denoising') : $t('taskType.Unknown') }}
+                {{ (row.type?.split(':')[0] || "") === "annotation" ? $t('taskType.Annotation') :
+                  (row.type?.split(':')[0] || "") === "training" ? $t('taskType.Training') :
+                    (row.type?.split(':')[0] || "") === "denoising" ? "" : $t('taskType.Unknown') }}
+              </template>
+            </el-table-column>
+            <el-table-column width="200" prop="model_name" :label="$t('database.models.model_name')" sortable>
+              <template #default="{ row }">
+                {{ row.model_name ?? "None" }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="algorithm_name" :label="$t('database.models.algorithm_name')" sortable>
+              <template #default="{ row }">
+                {{ row.algorithm_name ?? "None" }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="start_time" :label="$t('database.task.start_time')" sortable>
+              <template #default="{ row }">
+                {{ formatDate(row.start_time) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="end_time" :label="$t('database.task.end_time')" sortable>
+              <template #default="{ row }">
+                {{ (row.end_time && row.status === 2) ? formatDate(row.end_time) : $t('Notcompletedyet') }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="status" :label="$t('database.task.status')" sortable>
+              <template #default="{ row }">
+                <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column fixed="right" :label="$t('Operations')" width="300">
+              <template #default="{ row }">
+                <el-button link type="success" size="small" @click="showCharts(row.task_name)"
+                  :disabled="row.status !== 2">
+                  {{ $t('navigateBar.Virtualization') }}
+                </el-button>
+                <el-button link type="primary" size="small" @click="showDetailDialog(row)">
+                  {{ $t('Detail') }}
+                </el-button>
+                <el-button link type="danger" size="small" @click="showDeleteDialog(row)">
+                  {{ $t('Delete') }}
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
-              <!-- Full Pagination -->
-              <el-pagination class="pagination" @size-change="handleSizeChange" @current-change="handleCurrentChange"
-                :current-page="currentPage" :page-sizes="[5, 10, 20, 50]" :page-size="pageSize"
-                layout="total, sizes, prev, pager, next, jumper" :total="taskList.length">
-              </el-pagination>
-              <!-- Button Row -->
-              <div class="footer">
-                <div class="footer-button-row">
-                  <el-button type="success" @click="Refresh">
-                    {{ $t('Refresh') }}
-                  </el-button>
-                  <el-button type="danger" @click="showBatchDeleteDialog" :disabled="selectedTasks.length === 0">
-                    {{ $t('BatchDelete') }}
-                  </el-button>
-                </div>
-              </div>
-
-            </el-tab-pane>
-          </el-tabs>
+          <!-- Full Pagination -->
+          <el-pagination class="pagination" @size-change="handleSizeChange" @current-change="handleCurrentChange"
+            :current-page="currentPage" :page-sizes="[5, 10, 20, 50]" :page-size="pageSize"
+            layout="total, sizes, prev, pager, next, jumper" :total="taskList.length">
+          </el-pagination>
+          <!-- Button Row -->
+          <div class="footer">
+            <div class="footer-button-row">
+              <el-button type="success" @click="Refresh">
+                {{ $t('Refresh') }}
+              </el-button>
+              <el-button type="danger" @click="showBatchDeleteDialog" :disabled="selectedTasks.length === 0">
+                {{ $t('BatchDelete') }}
+              </el-button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -256,11 +245,9 @@
         <el-descriptions-item :label="$t('database.task.task_name')">
           {{ selectedTask.task_name }}
         </el-descriptions-item>
-
         <el-descriptions-item :label="$t('database.task.details')">
           {{ selectedTask.details }}
         </el-descriptions-item>
-
         <el-descriptions-item :label="$t('database.task.type')">
           {{ (selectedTask.type?.split(':')[1] || "") === "single" ? $t('taskType.Singleomic') :
             (selectedTask.type?.split(':')[1] || "") === "multi" ? $t('taskType.Multiomics') :
@@ -269,21 +256,18 @@
             (selectedTask.type?.split(':')[0] || "") === "training" ? $t('taskType.Training') :
               (selectedTask.type?.split(':')[0] || "") === "denoising" ? "" : $t('taskType.Unknown') }}
         </el-descriptions-item>
-
         <el-descriptions-item :label="$t('database.task.re_pretrain')"
           v-if="(selectedTask.type?.split(':')[0] || '') === 'training'">
           <el-tag :type="selectedTask.re_pretrain == true ? 'success' : 'warning'">
             {{ selectedTask.re_pretrain == true ? $t('Yes') : $t('No') }}
           </el-tag>
         </el-descriptions-item>
-
         <el-descriptions-item :label="$t('database.models.model_name')">
           {{ selectedTask.model_name }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('database.models.algorithm_name')">
           {{ selectedTask.algorithm_name }}
         </el-descriptions-item>
-
         <el-descriptions-item :label="$t('database.task.parameters')">
           <el-scrollbar max-height="150px">
             <el-row
@@ -298,7 +282,6 @@
           </el-scrollbar>
         </el-descriptions-item>
       </el-descriptions>
-
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="detailDialogVisible = false">{{ $t('Confirm') }}</el-button>
@@ -308,82 +291,76 @@
   </div>
 
   <div class="mobile-task-drawer">
-      <el-drawer v-model="mobileTaskDrawerVisible" :title="$t('workSpace.Tasks')" direction="btt" size="80%">
-        <!-- 添加TAB栏 -->
-        <el-tabs v-model="mobileActiveTab" type="border-card" class="mobile-tabs">
-          <!-- 任务 TAB -->
-          <el-tab-pane :label="$t('workSpace.Tasks')" name="tasks">
-            <el-table :data="mobilePaginatedTaskList" style="width: 100%" v-loading="loading">
-              <el-table-column prop="task_name" :label="$t('database.task.task_name')">
-                <template #default="{ row }">
-                  <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
-                  {{ row.task_name }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="status" :label="$t('database.task.status')">
-                <template #default="{ row }">
-                  <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column fixed="right" :label="$t('Operations')" width="60">
-                <template #default="{ row }">
-                  <el-button link type="primary" size="small" @click="showMobileActionSheet(row, 'tasks')">
-                    <el-icon>
-                      <MoreFilled />
-                    </el-icon>
-                  </el-button>
-                </template>
-              </el-table-column>
-            </el-table>
+    <el-drawer v-model="mobileTaskDrawerVisible" :title="$t('workSpace.Tasks')" direction="btt" size="80%">
+      <el-table :data="mobilePaginatedTaskList" style="width: 100%" v-loading="loading">
+        <el-table-column prop="task_name" :label="$t('database.task.task_name')">
+          <template #default="{ row }">
+            <font-awesome-icon :style="{ color: getStatusColor(row.status) }" :icon="['fas', 'circle']" />
+            {{ row.task_name }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="status" :label="$t('database.task.status')">
+          <template #default="{ row }">
+            <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column fixed="right" :label="$t('Operations')" width="60">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="showMobileActionSheet(row, 'tasks')">
+              <el-icon>
+                <MoreFilled />
+              </el-icon>
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-            <el-pagination class="pagination" @current-change="handleMobileTaskCurrentChange" 
-                           :current-page="mobileTaskCurrentPage" :page-size="mobilePageSize" 
-                           layout="prev, pager, next" :total="taskList.length">
-            </el-pagination>
-          </el-tab-pane>
-        </el-tabs>
-      </el-drawer>
+      <el-pagination class="pagination" @current-change="handleMobileTaskCurrentChange" 
+                     :current-page="mobileTaskCurrentPage" :page-size="mobilePageSize" 
+                     layout="prev, pager, next" :total="taskList.length">
+      </el-pagination>
+    </el-drawer>
 
-      <!-- Mobile Action Sheet -->
-      <el-dialog v-model="mobileActionSheetVisible" :title="selectedTask?.task_name" width="95%" class="mobile-action-dialog" align-center>
-      <div class="mobile-task-details">
-        <div class="detail-item">
-          <span class="detail-label">{{ $t('Status') }}:</span>
-          <el-tag :type="statusType(selectedTask?.status)">{{ statusText(selectedTask?.status) }}</el-tag>
-        </div>
-        <div class="detail-item">
-          <span class="detail-label">{{ $t('database.task.type') }}:</span>
-          <span>{{ getTaskType(selectedTask) }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="detail-label">{{ $t('database.models.model_name') }}:</span>
-          <span>{{ selectedTask?.model_name ?? $t('workSpace.Unknown') }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="detail-label">{{ $t('database.task.start_time') }}:</span>
-          <span>{{ formatDate(selectedTask?.start_time) }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="detail-label">{{ $t('database.task.end_time') }}:</span>
-          <span>{{ (selectedTask?.end_time && selectedTask?.status === 2) ? formatDate(selectedTask?.end_time) :
-            $t('Notcompletedyet') }}</span>
-        </div>
+    <!-- Mobile Action Sheet -->
+    <el-dialog v-model="mobileActionSheetVisible" :title="selectedTask?.task_name" width="95%" class="mobile-action-dialog"align-center>
+    <div class="mobile-task-details">
+      <div class="detail-item">
+        <span class="detail-label">{{ $t('Status') }}:</span>
+        <el-tag :type="statusType(selectedTask?.status)">{{ statusText(selectedTask?.status) }}</el-tag>
       </div>
-      
-      <div class="mobile-action-buttons">
-        <!-- 可视化按钮 -->
-        <el-button type="success" @click="showCharts(selectedTask?.task_name)" 
-                  :disabled="selectedTask?.status !== 2" block>
-          {{ $t('navigateBar.Virtualization') }}
-        </el-button>
-
-        <!-- 详情按钮 -->
-        <el-button type="primary" @click="showDetailDialog(selectedTask)" block>
-          {{ $t('Detail') }}
-        </el-button>
+      <div class="detail-item">
+        <span class="detail-label">{{ $t('database.task.type') }}:</span>
+        <span>{{ getTaskType(selectedTask) }}</span>
       </div>
-      </el-dialog>
+      <div class="detail-item">
+        <span class="detail-label">{{ $t('database.models.model_name') }}:</span>
+        <span>{{ selectedTask?.model_name ?? $t('workSpace.Unknown') }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">{{ $t('database.task.start_time') }}:</span>
+        <span>{{ formatDate(selectedTask?.start_time) }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">{{ $t('database.task.end_time') }}:</span>
+        <span>{{ (selectedTask?.end_time && selectedTask?.status === 2) ? formatDate(selectedTask?.end_time) :
+          $t('Notcompletedyet') }}</span>
+      </div>
     </div>
+    
+    <div class="mobile-action-buttons">
+      <!-- 可视化按钮 -->
+      <el-button type="success" @click="showCharts(selectedTask?.task_name)" 
+                :disabled="selectedTask?.status !== 2" block>
+        {{ $t('navigateBar.Virtualization') }}
+      </el-button>
+
+      <!-- 详情按钮 -->
+      <el-button type="primary" @click="showDetailDialog(selectedTask)" block>
+        {{ $t('Detail') }}
+      </el-button>
+    </div>
+  </el-dialog>
+</div>
 
   <div class="mobile-task-button" v-if="isMobileView">
     <el-button type="primary" circle @click="mobileTaskDrawerVisible = true">
@@ -468,112 +445,109 @@
   </el-dialog>
 
   <!-- 1. 模型编辑对话框 -->
-    <el-dialog v-model="modelEditDialogVisible" :title="$t('Edit') + ' ' + $t('Model')" width="650px" align-center>
-      <el-form :model="modelEditing" label-width="160px" label-position="left">
-        <el-form-item :label="$t('database.models.model_name')" required>
-          <el-input v-model="modelEditing.modelName"></el-input>
-        </el-form-item>
-        <el-form-item :label="$t('database.models.algorithm_name')" required>
-          <el-select v-model="modelEditing.algorithmId" placeholder="Select Algorithm" style="width: 100%">
-            <el-option v-for="item in algorithmList" :key="item.algorithmId" :label="item.algorithmName" :value="item.algorithmId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item :label="$t('database.models.pretrain_model')">
-          <el-switch v-model="modelEditing.pretrainModel" disabled></el-switch>
-        </el-form-item>
-        <el-form-item :label="$t('database.models.pretrain_model_path')" v-if="modelEditing.pretrainModel">
-          <el-input v-model="modelEditing.pretrainModelPath"></el-input>
-        </el-form-item>
-        <el-form-item :label="$t('database.models.model_path')" required>
-          <el-input v-model="modelEditing.modelPath"></el-input>
-        </el-form-item>
-        <el-form-item :label="$t('database.models.extract_labels')" required>
-          <el-input v-model="modelEditing.extractLabels"></el-input>
-        </el-form-item>
-        
-        <!-- 参数列表 -->
-        <el-form-item :label="$t('ModelManage.Parameters')">
-          <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters available.</div>
-          <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
-            <el-input v-model="param.key" disabled style="width: 45%;" placeholder="Key"></el-input>
-            <span style="font-weight: bold;">:</span>
-            <el-input v-model="param.value" style="width: 45%;" placeholder="Value"></el-input>
-          </div>
-        </el-form-item>
+  <el-dialog v-model="modelEditDialogVisible" :title="$t('Edit') + ' ' + $t('Model')" width="650px" align-center>
+    <el-form :model="modelEditing" label-width="160px" label-position="left">
+      <el-form-item :label="$t('database.models.model_name')" required>
+        <el-input v-model="modelEditing.modelName"></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('database.models.algorithm_name')" required>
+        <el-select v-model="modelEditing.algorithmId" placeholder="Select Algorithm" style="width: 100%">
+          <el-option v-for="item in algorithmList" :key="item.algorithmId" :label="item.algorithmName" :value="item.algorithmId" />
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="$t('database.models.pretrain_model')">
+        <el-switch v-model="modelEditing.pretrainModel" disabled></el-switch>
+      </el-form-item>
+      <el-form-item :label="$t('database.models.pretrain_model_path')" v-if="modelEditing.pretrainModel">
+        <el-input v-model="modelEditing.pretrainModelPath"></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('database.models.model_path')" required>
+        <el-input v-model="modelEditing.modelPath"></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('database.models.extract_labels')" required>
+        <el-input v-model="modelEditing.extractLabels"></el-input>
+      </el-form-item>
+      
+      <!-- 参数列表 -->
+      <el-form-item :label="$t('ModelManage.Parameters')">
+        <div v-if="modelEditing.parsedParameters.length === 0" style="color: #909399;">No parameters available.</div>
+        <div v-for="(param, index) in modelEditing.parsedParameters" :key="index" style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+          <el-input v-model="param.key" disabled style="width: 45%;" placeholder="Key"></el-input>
+          <span style="font-weight: bold;">:</span>
+          <el-input v-model="param.value" style="width: 45%;" placeholder="Value"></el-input>
+        </div>
+      </el-form-item>
 
-        <el-form-item :label="$t('database.models.user_name')">
-          <el-input v-model="modelEditing.userName" disabled></el-input>
+      <el-form-item :label="$t('database.models.user_name')">
+        <el-input v-model="modelEditing.userName" disabled></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="modelEditDialogVisible = false">{{ $t('Cancel') }}</el-button>
+        <el-button type="primary" @click="modelEditSave" :loading="modelSubmitting">{{ $t('Save') }}</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 2. 模型详情对话框 -->
+  <el-dialog v-model="modelDetailsDialogVisible" :title="$t('Detail')" width="650px" align-center>
+    <el-descriptions :column="1" border>
+      <el-descriptions-item :label="$t('database.models.model_name')">{{ selectedModelData.modelName }}</el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.algorithm_name')">{{ getAlgorithmName(selectedModelData.algorithmId) }}</el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.pretrain_model')">
+        <el-tag :type="selectedModelData.pretrainModel ? 'success' : 'info'">{{ selectedModelData.pretrainModel ? 'Yes' : 'No' }}</el-tag>
+      </el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.pretrain_model_path')" v-if="selectedModelData.pretrainModel">
+        <span class="path-text">{{ selectedModelData.pretrainModelPath }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.model_path')">
+        <span class="path-text">{{ selectedModelData.modelPath }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.extract_labels')">
+        <span class="path-text">{{ selectedModelData.extractLabels }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.base_model')">{{ getBaseModelName(selectedModelData.baseModel) }}</el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.user_name')">{{ selectedModelData.userName }}</el-descriptions-item>
+      <el-descriptions-item :label="$t('database.models.created_time')">{{ formatDate(selectedModelData.createdTime) }}</el-descriptions-item>
+    </el-descriptions>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button type="success" @click="showParametersDialog(selectedModelData)">{{ $t('ModelManage.Parameters') }}</el-button>
+        <el-button @click="modelDetailsDialogVisible = false">{{ $t('Close') }}</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 3. 模型删除确认对话框 -->
+  <el-dialog v-model="modelDeleteDialogVisible" :title="$t('Warning')" width="500" align-center>
+    <span> {{ $t('Model') }} <strong style="color: #e74c3c;">{{ selectedModelData.modelName }}</strong> {{ $t('willbedeleted') }}</span>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="modelDeleteDialogVisible = false">{{ $t('Cancel') }}</el-button>
+        <el-button type="danger" @click="confirmModelDelete" :loading="modelSubmitting">{{ $t('Confirm') }}</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 4. 参数弹窗 -->
+  <el-dialog v-model="parametersDialogVisible" :title="$t('modelPage.DefaultParameters')" width="500" align-center>
+    <el-form label-width="150px" label-position="left" disabled>
+      <div v-if="selectedModelData.parsedParameters && selectedModelData.parsedParameters.length > 0">
+        <el-form-item v-for="(param, index) in selectedModelData.parsedParameters" :key="index" :label="param.key">
+          <el-input v-model="param.value" />
         </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="modelEditDialogVisible = false">{{ $t('Cancel') }}</el-button>
-          <el-button type="primary" @click="modelEditSave" :loading="modelSubmitting">{{ $t('Save') }}</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 2. 模型详情对话框 -->
-    <el-dialog v-model="modelDetailsDialogVisible" :title="$t('Detail')" width="600px" align-center>
-      <el-descriptions :column="1" border>
-        <!-- 其他字段保持不变 ... -->
-        <el-descriptions-item :label="$t('database.models.model_name')">{{ selectedModelData.modelName }}</el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.algorithm_name')">{{ getAlgorithmName(selectedModelData.algorithmId) }}</el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.pretrain_model')">
-          <el-tag :type="selectedModelData.pretrainModel ? 'success' : 'info'">{{ selectedModelData.pretrainModel ? 'Yes' : 'No' }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.pretrain_model_path')" v-if="selectedModelData.pretrainModel">
-          <span class="path-text">{{ selectedModelData.pretrainModelPath }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.model_path')">
-          <span class="path-text">{{ selectedModelData.modelPath }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.extract_labels')">
-          <span class="path-text">{{ selectedModelData.extractLabels }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.base_model')">{{ getBaseModelName(selectedModelData.baseModel) }}</el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.user_name')">{{ selectedModelData.userName }}</el-descriptions-item>
-        <el-descriptions-item :label="$t('database.models.created_time')">{{ formatDate(selectedModelData.createdTime) }}</el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <div class="dialog-footer">
-          <!-- 【新增】点击按钮查看参数 -->
-          <el-button type="success" @click="showParametersDialog(selectedModelData)">{{ $t('ModelManage.Parameters') }}</el-button>
-          <el-button @click="modelDetailsDialogVisible = false">{{ $t('Close') }}</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 3. 模型删除确认对话框 -->
-    <el-dialog v-model="modelDeleteDialogVisible" :title="$t('Warning')" width="500" align-center>
-      <span> {{ $t('Model') }} <strong style="color: #e74c3c;">{{ selectedModelData.modelName }}</strong> {{ $t('willbedeleted') }}</span>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="modelDeleteDialogVisible = false">{{ $t('Cancel') }}</el-button>
-          <el-button type="danger" @click="confirmModelDelete" :loading="modelSubmitting">{{ $t('Confirm') }}</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 4. 参数弹窗 (独立显示) -->
-    <el-dialog v-model="parametersDialogVisible" :title="$t('modelPage.DefaultParameters')" width="500" align-center>
-      <el-form label-width="150px" label-position="left" disabled>
-        <div v-if="selectedModelData.parsedParameters && selectedModelData.parsedParameters.length > 0">
-          <el-form-item v-for="(param, index) in selectedModelData.parsedParameters" :key="index" :label="param.key">
-            <el-input v-model="param.value" />
-          </el-form-item>
-        </div>
-        <div v-else style="text-align: center; color: #999; padding: 20px;">
-          No Parameters
-        </div>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="parametersDialogVisible = false;">{{ $t('Confirm') }}</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
+      </div>
+      <div v-else style="text-align: center; color: #999; padding: 20px;">
+        No Parameters
+      </div>
+    </el-form>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button type="primary" @click="parametersDialogVisible = false;">{{ $t('Confirm') }}</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script>
@@ -784,6 +758,7 @@ export default {
       return algo ? algo.algorithmName : (id || 'Unknown');
     },
     getBaseModelName(id) {
+      if (id === -1) return 'None';
       if (!id || id === 0) return 'None';
       const m = this.modelList.find(m => m.modelId === id);
       return m ? m.modelName : 'Unknown';

@@ -47,7 +47,7 @@
                     v-if="userData.userName && userData.isAdmin">
                     <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
                 </el-menu-item>
-                 <el-menu-item index="ManageAlgorithm" :class="{ 'is-active': activeIndex === 'ManageAlgorithm' }"
+                <el-menu-item index="ManageAlgorithm" :class="{ 'is-active': activeIndex === 'ManageAlgorithm' }"
                     v-if="userData.userName && userData.isAdmin">
                     <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageAlgorithm') }}
                 </el-menu-item>
@@ -168,8 +168,11 @@
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageLogs' }" @click="navigateTo('ManageLogs')">
                                 <font-awesome-icon :icon="['fas', 'clipboard-list']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageLogs') }}
                             </div>
+                            <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageAlgorithm' }">
+                                <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageAlgorithm') }}
+                            </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'ManageModel' }" @click="navigateTo('ManageModel')">
-                                <font-awesome-icon :icon="['fas', 'hexagon-nodes']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
+                                <font-awesome-icon :icon="['fas', 'square-binary']" />&nbsp;&nbsp;{{ $t('navigateBar.ManageModel') }}
                             </div>
                             <div class="mobile-menu-item grid-item" :class="{ active: activeIndex === 'SystemSettings' }" @click="navigateTo('SystemSettings')">
                                 <font-awesome-icon :icon="['fas', 'gear']" />&nbsp;&nbsp;{{ $t('navigateBar.SystemSettings') }}

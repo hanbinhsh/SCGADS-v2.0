@@ -82,8 +82,8 @@
               <div class="model-info">
                 <h3>{{ model.modelName }}</h3>
                 <!-- 显示算法名称和类型 -->
-                <p class="model-type">
-                  {{ getAlgorithmName(model.algorithmId) }}
+                <p class="model-type" style="display: flex; justify-content: space-between; align-items: center;">
+                  <el-tag size="small" effect="plain">{{ getAlgorithmName(model.algorithmId) }}</el-tag>
                   <el-tag size="small" effect="plain">{{ model.pretrainModelPath ? $t('modelPage.Pretrain')+"-" : "" }}{{ getAlgorithmTypeLabel(model.algorithmId) }}</el-tag>
                 </p>
                 <!-- 显示算法的备注，因为模型本身没有备注了 -->
@@ -766,7 +766,6 @@ export default {
 .model-actions {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
 }
 
 /* Empty State */
