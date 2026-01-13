@@ -880,7 +880,7 @@ export default {
       fd.append('parameter', paramStr);
 
       try {
-        const res = await axios.post('/api/model/updateModel', fd);
+        const res = await axios.post('/api/model/updateModelByModelId', fd);
         if (res.data.code === 200 || res.data.code === 1) {
             ElMessage.success('Model updated');
             this.modelEditDialogVisible = false;
