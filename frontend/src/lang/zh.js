@@ -78,6 +78,7 @@ const zh =  {
     BDownloadTip: "确定要下载选中的",
 
     ModelDetails: "模型详情",
+    AlgorithmDetails: "算法详情",
   },
   modelPage:{
     SingleModality: "单模态模型",
