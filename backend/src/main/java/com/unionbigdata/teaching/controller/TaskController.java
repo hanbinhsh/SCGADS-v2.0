@@ -142,7 +142,6 @@ public class TaskController {
 
     @RequestMapping("/findImgByTaskName")
     @CrossOrigin(origins = "*")
-    @GetMapping("/findImgByTaskName")
     public ResponseEntity<?> findImageByTaskName(@RequestParam("taskName") String taskName,
                                                  @RequestParam("userName") String userName) throws IOException {
 
