@@ -77,7 +77,8 @@ const en = {
     NewStatus: "New Status",
     BDownloadTip: "Are you sure to download the selected",
   
-    ModelDetails: "Model Details"
+    ModelDetails: "Model Details",
+    AlgorithmDetails: "Algorithm Details",
   },
   modelPage:{
     SingleModality: "Single",

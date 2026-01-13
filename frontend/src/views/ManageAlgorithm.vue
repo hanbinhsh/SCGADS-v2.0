@@ -289,7 +289,7 @@
     </el-dialog>
 
     <!-- 8. 详情对话框 -->
-    <el-dialog v-model="detailsDialogVisible" :title="$t('managePage.ModelDetails')" width="600px" align-center>
+    <el-dialog v-model="detailsDialogVisible" :title="$t('managePage.AlgorithmDetails')" width="600px" align-center>
       <el-descriptions :column="1" border>
         <el-descriptions-item :label="$t('database.algorithm.algorithm_name')">
           <span style="font-weight: bold; color: #409eff;">{{ selectedData.algorithmName }}</span>
