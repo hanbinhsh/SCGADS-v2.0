@@ -399,6 +399,29 @@ const zh =  {
     Verificationsuccessful: "验证成功！",
     Verificationfailed: "验证失败！",
     Slide: "滑动滑块完成验证",
+  },
+  register: {
+    Singup: "注册SCGADS",
+    Create: "注册账号用于系统登录",
+    Alreadyhaveanaccount: "已有账号？",
+    Signin: "登录",
+    Account: "账号",
+    Information: "信息",
+    AgreementT: "协议",
+    Submit: "提交",
+
+    UserName: "用户名",
+    Password: "密码",
+    Confirm: "确认密码",
+    Phone: "电话",
+    Email: "邮箱",
+    Agree: "我同意",
+    Agreement: "《用户协议》",
+    and: "和",
+    Privacy: "《隐私政策》",
+
+    Next: "下一步",
+    Previous: "上一步",
   }
 }
 

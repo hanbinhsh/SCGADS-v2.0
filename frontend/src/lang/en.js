@@ -428,6 +428,29 @@ const en = {
     Verificationsuccessful: "Verification successful!",
     Verificationfailed: "Verification failed!",
     Slide: "Slide to complete the puzzle",
+  },
+  register: {
+    Singup: "Sing up for SCGADS",
+    Create: "Create an account to log in to the system",
+    Alreadyhaveanaccount: "Already have an account?",
+    Signin: "Sign in",
+    Account: "Account",
+    Information: "Information",
+    AgreementT: "Agreement",
+    Submit: "Submit",
+
+    UserName: "User Name",
+    Password: "Password",
+    Confirm: "Confirm",
+    Phone: "Phone",
+    Email: "Email",
+    Agree: "I agree to the ",
+    Agreement: "User Agreement",
+    and: " and ",
+    Privacy: "Privacy Policy",
+
+    Next: "Next Step",
+    Previous: "Previous Step",
   }
 }
 export default en;

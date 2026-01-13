@@ -3,50 +3,64 @@
     <div class="register-box">
       <div class="register-page-header">
         <img class="logo" src="../assets/logo.png" alt="Logo" />
-        <h1 class="title">Sign up for SCGADS</h1>
-        <p class="subtitle">Create an account to log in to the system</p>
+        <h1 class="title">{{ $t("register.Singup") }}</h1>
+        <p class="subtitle">{{ $t("register.Create") }}</p>
       </div>
       <el-steps :active="activeStep" finish-status="success" class="steps" align-center>
-        <el-step title="Account"></el-step>
-        <el-step title="Information"></el-step>
-        <el-step title="Agreement"></el-step>
-        <el-step title="Submit"></el-step>
+        <el-step :title="$t('register.Account')">    </el-step>
+        <el-step :title="$t('register.Information')"></el-step>
+        <el-step :title="$t('register.AgreementT')">  </el-step>
+        <el-step :title="$t('register.Submit')">     </el-step>
       </el-steps>
       <el-form ref="Form" :model="form" label-width="80px" class="register-form">
         <div v-if="activeStep === 0">
-          <el-form-item label="UserName" prop="userName" :rules="[{ validator: userName, trigger: 'blur' }]">
-            <el-input v-model="form.userName" placeholder="User name"></el-input>
+          <el-form-item :label="$t('register.UserName')" prop="userName" :rules="[{ validator: userName, trigger: 'blur' }]">
+            <el-input v-model="form.userName" :placeholder="$t('register.UserName')"></el-input>
           </el-form-item>
-          <el-form-item label="Password" prop="password" :rules="[{ validator: validatePass, trigger: 'blur' }]">
-            <el-input type="password" v-model="form.password" placeholder="Password" autocomplete="off"></el-input>
+          <el-form-item :label="$t('register.Password')" prop="password" :rules="[{ validator: validatePass, trigger: 'blur' }]">
+            <el-input type="password" v-model="form.password" :placeholder="$t('register.Password')" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item label="Confirm" prop="confirm" :rules="[{ validator: validatePass2, trigger: 'blur' }]">
-            <el-input type="password" v-model="form.confirm" placeholder="Confirm Password"
+          <el-form-item :label="$t('register.Confirm')" prop="confirm" :rules="[{ validator: validatePass2, trigger: 'blur' }]">
+            <el-input type="password" v-model="form.confirm" :placeholder="$t('register.Confirm')"
               autocomplete="off"></el-input>
           </el-form-item>
         </div>
         <div v-if="activeStep === 1">
-          <el-form-item label="Phone" prop="phone" :rules="[{ validator: phone, trigger: 'blur' }]">
-            <el-input v-model="form.phone" placeholder="Phone Number"></el-input>
+          <el-form-item :label="$t('register.Phone')" prop="phone" :rules="[{ validator: phone, trigger: 'blur' }]">
+            <el-input v-model="form.phone" :placeholder="$t('register.Phone')"></el-input>
           </el-form-item>
-          <el-form-item label="Email" prop="email" :rules="[{ validator: email, trigger: 'blur' }]">
-            <el-input v-model="form.email" placeholder="Email Address"></el-input>
+          <el-form-item :label="$t('register.Email')" prop="email" :rules="[{ validator: email, trigger: 'blur' }]">
+            <el-input v-model="form.email" :placeholder="$t('register.Email')"></el-input>
           </el-form-item>
         </div>
-        <div v-if="activeStep === 2" class="agreement-step">
+        <div v-if="activeStep === 2" class="agreement-step" style="text-align: center;">
           <el-checkbox v-model="form.acceptTerms" style="text-align: center;">
-            I agree to the <a href="#">User Agreement</a> and <a href="#">Privacy Policy</a>
+            {{ $t("register.Agree") }}<a href="#">{{ $t("register.Agreement") }}</a>{{ $t("register.and") }}<a href="#">{{ $t("register.Privacy") }}</a>
           </el-checkbox>
         </div>
       </el-form>
       <div class="step-buttons">
-        <el-button v-if="activeStep > 0" @click="previous">Previous Step</el-button>
-        <el-button v-if="activeStep < 3" type="primary" @click="next">Next Step</el-button>
-        <el-button v-if="activeStep === 3" type="success" @click="submitForm">Submit</el-button>
+        <el-button v-if="activeStep > 0" @click="previous">{{ $t("register.Previous") }}</el-button>
+        <el-button v-if="activeStep < 3" type="primary" @click="next">{{ $t("register.Next") }}</el-button>
+        <el-button v-if="activeStep === 3" type="success" @click="submitForm">{{ $t("register.Submit") }}</el-button>
       </div>
       <div class="footer-links">
-        <p class="text-muted">Already have an account? <a href="/Login">Login</a></p>
-        <a href="/HomeView">Return to Home</a>
+        <p class="text-muted">{{ $t("register.Alreadyhaveanaccount") }} <a href="/Login">{{ $t("register.Signin") }}</a></p>
+        <a href="/HomeView">{{ $t("login.Home") }}</a>
+        <div class="language-switcher" style="margin-top: 10px;">
+          <el-dropdown @command="changeLanguage">
+            <span class="language-icon">
+              <font-awesome-icon :icon="['fas', 'language']" size="2x"/>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="en">English</el-dropdown-item>
+                <el-dropdown-item command="zh">中文</el-dropdown-item>
+                <!-- 添加更多语言选项 -->
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </div>
     </div>
   </div>
@@ -64,6 +78,15 @@ export default {
     return {
       isDarkMode: false, // 黑暗模式开关
     };
+  },
+  methods: {
+    changeLanguage(lang) {
+      if (this.currentLanguage !== lang) {
+        this.currentLanguage = lang;
+        localStorage.setItem('language', lang);
+        this.$i18n.locale = lang;
+      }
+    }
   },
   setup() {
     const form = reactive({
@@ -135,7 +158,6 @@ export default {
       else if (!emailRegExp.test(value)) callback(new Error('Please input a correct email address'));
       else callback();
     };
-
     const submitForm = () => {
       const formData = {
         userName: form.userName,

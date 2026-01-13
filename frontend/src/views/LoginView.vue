@@ -30,6 +30,20 @@
         <div class="backHome">
           <a href="/HomeView">{{ $t("login.Home") }}</a>
         </div>
+        <div class="language-switcher" style="margin-top: 10px;">
+          <el-dropdown @command="changeLanguage">
+            <span class="language-icon">
+              <font-awesome-icon :icon="['fas', 'language']" size="2x"/>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="en">English</el-dropdown-item>
+                <el-dropdown-item command="zh">中文</el-dropdown-item>
+                <!-- 添加更多语言选项 -->
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </div>
     </div>
   </div>
@@ -83,6 +97,15 @@ export default {
         return {
             isDarkMode: false, // 黑暗模式开关
         };
+    },
+    methods: {
+      changeLanguage(lang) {
+        if (this.currentLanguage !== lang) {
+          this.currentLanguage = lang;
+          localStorage.setItem('language', lang);
+          this.$i18n.locale = lang;
+        }
+      },
     },
     mounted() {
         this.isDarkMode = JSON.parse(localStorage.getItem('isDarkMode')) || false;
