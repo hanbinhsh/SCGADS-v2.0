@@ -370,7 +370,7 @@ const zh =  {
     p33text: '细胞类型注释是后续生物医学研究的重要基础。近年来，基于深度学习的监督分类方法在细胞类型注释方面取得了显著进展。\
               然而，如何高效利用单细胞多组学数据进行细胞类型注释和解析，以及如何赋予模型自适应泛化能力以高效识别稀有细胞类型，仍然是亟待解决的挑战。',
     p34text: '我们提出了 scLTH，一种基于单细胞多组学数据的细胞类型注释方法。该方法利用预训练的跨注意力（cross-attention）网络，实现单细胞多组学数据中遗传与表观遗传特征的高效互学习与融合，从而实现精准的细胞类型注释。\
-              在 scRNA-seq 和 scATAC-seq 数据上的预测结果表明，scLTH 通过 预训练特征融合提取并基于融合数据训练分类器，展现出卓越的泛化能力，特别是在稀有细胞类型识别方面表现突出。',
+              在 scRNA-seq 和 scATAC-seq 数据上的预测结果表明，scLTH 通过预训练特征融合提取并基于融合数据训练分类器，展现出卓越的泛化能力，特别是在稀有细胞类型识别方面表现突出。',
     p35text: '在四个经过严格筛选的基准数据集上进行的实验表明，scLTH 在整体性能上超越了4种最先进的基准模型。此外，scLTH 通过多组学数据融合提高了聚类评分，并在单细胞数据的下游分析中展现了显著优势，进一步证明了本模型在细胞类型注释中的增强能力如何促进生物医学研究的深入发展。',
     p41title: 'scLTH 工作流程',
     p411text: 'SCLTH 模型采用跨模态潜在空间对齐策略，提升多组学细胞类型注释的准确性。\
@@ -385,6 +385,21 @@ const zh =  {
   profile: {
     EditInformation: '编辑个人信息',
   },
+  login: {
+    SignintoSCGADS: "登录SCGADS",
+    Donthaveyouraccountyet: "还没有账号？",
+    Registernow: "现在注册",
+    Username: "用户名",
+    Password: "密码",
+    Home: "主页",
+    Pleaseinputusername: "请输入用户名",
+    Pleaseinputpassword: "请输入密码",
+    Incorrect: "用户名或密码错误，或者您的登录请求没有被管理员批准。",
+    Success: "登录成功",
+    Verificationsuccessful: "验证成功！",
+    Verificationfailed: "验证失败！",
+    Slide: "滑动滑块完成验证",
+  }
 }
 
 export default zh;

@@ -5,31 +5,30 @@
         <div class="header-logo">
           <img class="logo" src="../assets/logo.png" alt="Logo" />
         </div>
-        <h1 class="title">Sign in to SCGADS</h1>
+        <h1 class="title">{{ $t("login.SignintoSCGADS") }}</h1>
         <h4 class="subtitle">
-          Don't have your account yet?
-          <a href="/Register">Register now</a>
+          {{ $t("login.Donthaveyouraccountyet") }}
+          <a href="/Register">{{ $t("login.Registernow") }}</a>
         </h4>
       </div>
       <div class="login-page-body">
         <el-form :model="loginForm">
           <el-form-item prop="username"
-            :rules="[{ required: true, message: 'Please input username', trigger: 'blur' }]">
-            <el-input v-model="loginForm.username" placeholder="Username" class="input-field"></el-input>
+            :rules="[{ required: true, message: $t('login.Pleaseinputusername'), trigger: 'blur' }]">
+            <el-input v-model="loginForm.username" :placeholder="$t('login.Username')" class="input-field"></el-input>
           </el-form-item>
           <el-form-item prop="password"
-            :rules="[{ required: true, message: 'Please input password', trigger: 'blur' }]">
-            <el-input v-model="loginForm.password" type="password" placeholder="Password"
+            :rules="[{ required: true, message: $t('login.Pleaseinputpassword'), trigger: 'blur' }]">
+            <el-input v-model="loginForm.password" type="password" :placeholder="$t('login.Password')"
               class="input-field" show-password></el-input>
           </el-form-item>
         </el-form>
         <el-divider></el-divider>
-        <el-button type="primary" class="submit-button" @click="onShow">Sign in to
-          SCGADS</el-button>
-        <Vcode :show="isShow" @success="onSuccess" @close="onClose" slider-text="Slide to complete the puzzle"
-          success-text="Verification successful!" fail-text="Verification Failed!"/>
+        <el-button type="primary" class="submit-button" @click="onShow">{{ $t("login.SignintoSCGADS") }}</el-button>
+        <Vcode :show="isShow" @success="onSuccess" @close="onClose" :slider-text="$t('login.Slide')"
+          :success-text="$t('login.Verificationsuccessful')" :fail-text="$t('login.Verificationfailed')"/>
         <div class="backHome">
-          <a href="/HomeView">Home</a>
+          <a href="/HomeView">{{ $t("login.Home") }}</a>
         </div>
       </div>
     </div>
@@ -41,6 +40,9 @@ import axios from 'axios';
 import { ref } from "vue";
 import Vcode from "vue3-puzzle-vcode";
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
 const loginForm = ref({
   username: '',
   password: ''
@@ -51,11 +53,11 @@ const submitForm = async () => {
   const response = await axios.post('/api/login', { userName: loginForm.value.username, password: loginForm.value.password });
   if (response.data.code == 200) {
     sessionStorage.setItem('userData', JSON.stringify(response.data.data));
-    ElMessage.success('Login success.');
+    ElMessage.success(t('login.Success'));
     window.location.href = '/HomeView';
   }
   else
-    ElMessage.error('The username or password is incorrect, or your request has not been approved by the administrator.');
+    ElMessage.error(t('login.Incorrect'));
 };
 
 const isShow = ref(false);

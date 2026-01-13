@@ -414,5 +414,20 @@ const en = {
   profile: {
     EditInformation: 'Edit Information',
   },
+  login: {
+    SignintoSCGADS: "Sign in to SCGADS",
+    Donthaveyouraccountyet: "Don't have your account yet",
+    Registernow: "Register now",
+    Username: "Username",
+    Password: "Password",
+    Home: "Home",
+    Pleaseinputusername: "Please input username",
+    Pleaseinputpassword: "Please input password",
+    Incorrect: "The username or password is incorrect, or your request has not been approved by the administrator.",
+    Success: "Login successful",
+    Verificationsuccessful: "Verification successful!",
+    Verificationfailed: "Verification failed!",
+    Slide: "Slide to complete the puzzle",
+  }
 }
 export default en;
